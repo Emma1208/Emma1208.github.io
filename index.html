@@ -560,10 +560,12 @@
       padding-top: 16px;
       border-top: 1px solid var(--border);
       margin-top: auto;
+      flex-wrap: wrap;
     }
 
     .card-btn {
       flex: 1;
+      min-width: 140px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -580,6 +582,16 @@
       box-shadow: 0 4px 16px rgba(63, 185, 80, 0.3);
     }
 
+    .btn-download {
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      border-color: var(--orange);
+      color: #fff;
+    }
+    .btn-download:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f0883e, #a371f7);
+      box-shadow: 0 4px 16px rgba(240, 136, 62, 0.3);
+    }
+
     .btn-code {
       background: var(--bg-elevated);
       border-color: var(--border);
@@ -591,7 +603,7 @@
       color: var(--accent);
     }
 
-    .btn-code i, .btn-demo i { font-size: 0.85rem; }
+    .btn-code i, .btn-demo i, .btn-download i { font-size: 0.85rem; }
 
     /* ===== EMPTY STATE ===== */
     .empty-state {
@@ -712,8 +724,9 @@
   <script>
     // ===== PROJECT DATA =====
     // Ajoutez 'demoUrl' pour les projets avec démo live (GitHub Pages, Vercel, Netlify, VPS, Cloudflare Workers, etc.)
+    // Ajoutez 'downloadUrl' pour les projets téléchargeables (fichier unique, release GitHub, APK, etc.)
     const REPOS = [
-      { name: "pedahp", description: "Assistant de préparation pédagogique : 5 documents par semaine de cours", visibility: "PUBLIC", updatedAt: "2026-12-05T08:55:19Z", url: "https://github.com/Emma1208/pedahp", primaryLanguage: { name: "HTML" }, stargazerCount: 0, forkCount: 0, category: "pedago", demoUrl: "https://emma1208.github.io/pedahp/" },
+      { name: "pedahp", description: "Assistant de préparation pédagogique complet : 5 documents/semaine, planning, évaluations, export PDF/HTML — Application HTML5 autonome (fichier unique 4MB)", visibility: "PUBLIC", updatedAt: "2026-12-05T08:55:19Z", url: "https://github.com/Emma1208/pedahp", primaryLanguage: { name: "HTML" }, stargazerCount: 0, forkCount: 0, category: "pedago", demoUrl: "https://emma1208.github.io/pedahp/", downloadUrl: "https://github.com/Emma1208/pedahp/releases/latest/download/pedahp.html" },
       { name: "ia-test", description: "App IA pédagogique - prévision semaine par semaine Minga La Paix", visibility: "PUBLIC", updatedAt: "2026-11-30T09:34:59Z", url: "https://github.com/Emma1208/ia-test", primaryLanguage: { name: "HTML" }, stargazerCount: 0, forkCount: 0, category: "pedago", demoUrl: "https://emma1208.github.io/ia-test/" },
       { name: "gestion-de-classe", description: "Application Gestion de classe avec base de données bdd.json", visibility: "PUBLIC", updatedAt: "2026-11-26T22:51:38Z", url: "https://github.com/Emma1208/gestion-de-classe", primaryLanguage: { name: "HTML" }, stargazerCount: 0, forkCount: 0, category: "pedago", demoUrl: "https://emma1208.github.io/gestion-de-classe/" },
       { name: "gestion-de-classe-data", description: "Données utilisateurs (bdd/users/<id>.json) — Repo privé", visibility: "PRIVATE", updatedAt: "2026-11-29T10:45:12Z", url: "https://github.com/Emma1208/gestion-de-classe-data", primaryLanguage: null, stargazerCount: 0, forkCount: 0, category: "pedago" },
@@ -869,6 +882,7 @@
       const langInfo = LANG_DATA[lang] || LANG_DATA.null;
       const updated = formatDate(repo.updatedAt);
       const hasDemo = !!repo.demoUrl;
+      const hasDownload = !!repo.downloadUrl;
       
       card.innerHTML = `
         <div class="card-header">
@@ -902,6 +916,11 @@
               <i class="fas fa-lock"></i> Pas de démo
             </button>
           `}
+          ${hasDownload ? `
+            <a href="${repo.downloadUrl}" class="btn btn-download btn-sm card-btn" aria-label="Télécharger ${repo.name} (fichier unique pour mobile/ordinateur)" download>
+              <i class="fas fa-download"></i> Télécharger
+            </a>
+          ` : ''}
           <a href="${repo.url}" target="_blank" rel="noopener" class="btn btn-code btn-sm card-btn" aria-label="Voir le code source de ${repo.name}">
             <i class="fab fa-github"></i> Code
           </a>
