@@ -932,7 +932,7 @@
               <i class="fas fa-download"></i> Télécharger
             </a>
           ` : ''}
-          <button class="btn btn-copy-code btn-sm card-btn" onclick="copyCode(event, '${repo.name.replace(/'/g, "\\'")}', '${(repo.description || '').replace(/'/g, "\\'")}', '${(repo.demoUrl || '').replace(/'/g, "\\'")}', '${(repo.category || '').replace(/'/g, "\\'")}')" aria-label="Copier le code du projet ${repo.name}" title="Copier le code source">
+          <button class="btn btn-copy-code btn-sm card-btn" onclick="copyCode(event, '${repo.name.replace(/'/g, "\\'")}', '${(repo.description || '').replace(/'/g, "\\'")}', '${(repo.demoUrl || '').replace(/'/g, "\\'")}', '${(repo.category || '').replace(/'/g, "\\'")}', '${(repo.downloadUrl || '').replace(/'/g, "\\'")}')" aria-label="Copier le code source HTML de ${repo.name}" title="Copier le code source index.html">
             <i class="fas fa-copy"></i> Copier code
           </button>
           <a href="${repo.url}" target="_blank" rel="noopener" class="btn btn-code btn-sm card-btn" aria-label="Voir le code source de ${repo.name}">
@@ -943,25 +943,48 @@
       return card;
     }
 
-    // Copy code to clipboard
-    function copyCode(event, name, desc, demoUrl, category) {
-      const catLabel = CATEGORIES[category]?.label || 'Non catégorisé';
-      const text = `Projet: ${name}\nCatégorie: ${catLabel}\nDescription: ${desc}\nDémo: ${demoUrl || 'Non disponible'}\nGitHub: ${REPOS.find(r => r.name === name)?.url || window.location.origin}`;
+    // Copy code to clipboard - fetches actual index.html source
+    async function copyCode(event, name, desc, demoUrl, category, downloadUrl) {
       const btn = event.target.closest('.btn-copy-code');
       const origText = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Copie...';
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Récupération...';
+
+      // Determine source URL - prefer downloadUrl (direct file), fallback to demoUrl
+      const sourceUrl = downloadUrl || demoUrl;
+      let htmlContent = '';
+
+      if (sourceUrl) {
+        try {
+          const response = await fetch(sourceUrl);
+          if (response.ok) {
+            htmlContent = await response.text();
+          } else {
+            throw new Error(`HTTP ${response.status}`);
+          }
+        } catch (e) {
+          console.warn('Impossible de récupérer le code source:', e);
+          htmlContent = `<!-- Impossible de récupérer le code source de ${name} -->\n<!-- URL tentée: ${sourceUrl} -->\n<!-- Erreur: ${e.message} -->`;
+        }
+      } else {
+        htmlContent = `<!-- Aucune URL source disponible pour ${name} -->`;
+      }
+
+      const text = htmlContent;
 
       // Try modern clipboard API first
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
+        try {
+          await navigator.clipboard.writeText(text);
           showCopied(btn, origText);
-        }).catch(() => {
-          fallbackCopy(text, btn, origText);
-        });
-      } else {
-        fallbackCopy(text, btn, origText);
+          return;
+        } catch (e) {
+          // fall through to fallback
+        }
       }
+
+      // Fallback: execCommand
+      fallbackCopy(text, btn, origText);
 
       function fallbackCopy(text, btn, origText) {
         const ta = document.createElement('textarea');
@@ -982,7 +1005,7 @@
       }
 
       function showCopied(btn, origText) {
-        btn.innerHTML = '<i class="fas fa-check"></i> Copié!';
+        btn.innerHTML = '<i class="fas fa-check"></i> Code copié!';
         btn.disabled = false;
         setTimeout(() => { btn.innerHTML = origText; }, 2000);
       }
@@ -1034,4 +1057,4 @@
     document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
-</html>
+</html><!-- Mon Dec  7 10:30:45 UTC 2026 -->
