@@ -3,25 +3,342 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compta SYSCOHADA - Emma</title>
+  <title>Emma1208 — Portfolio Projets</title>
+  <meta name="description" content="Portfolio de projets : Pédagogie, Comptabilité SYSCOHADA, Bots Telegram, Gestion de classe, CV, Infrastructure">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-           max-width: 700px; margin: 60px auto; padding: 0 20px; color: #24292f; }
-    h1 { color: #0969da; }
-    .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 20px; margin: 16px 0; }
-    a { color: #0969da; }
+    :root {
+      --bg: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79b8ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --purple: #a371f7;
+      --orange: #f0883e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+    header { text-align: center; margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+    .subtitle { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+    .stats { display: flex; justify-content: center; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; justify-content: center; }
+    .filter-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+    .search-box { flex: 1; min-width: 250px; max-width: 400px; }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { outline: none; border-color: var(--accent); }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .project-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(88, 166, 255, 0.1); }
+    .project-card.hidden { display: none; }
+    .card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .card-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .card-info { flex: 1; min-width: 0; }
+    .project-name { font-weight: 600; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .project-name:hover { color: var(--accent); }
+    .project-visibility { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .visibility-public { background: rgba(63, 185, 80, 0.15); color: var(--green); border: 1px solid rgba(63, 185, 80, 0.3); }
+    .visibility-private { background: rgba(248, 81, 73, 0.15); color: var(--red); border: 1px solid rgba(248, 81, 73, 0.3); }
+    .project-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; line-height: 1.5; flex: 1; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+    .meta-item svg { width: 14px; height: 14px; opacity: 0.7; }
+    .lang-badge { background: var(--bg-tertiary); padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+    .card-footer { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .btn { flex: 1; text-align: center; padding: 10px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 500; text-decoration: none; transition: all 0.2s; border: 1px solid transparent; }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .category-section { margin-bottom: 48px; }
+    .category-title { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .category-title::before { content: ''; width: 4px; height: 24px; border-radius: 2px; }
+    .cat-pedago .category-title::before { background: var(--green); }
+    .cat-compta .category-title::before { background: var(--yellow); }
+    .cat-infra .category-title::before { background: var(--purple); }
+    .cat-cv .category-title::before { background: var(--orange); }
+    .cat-autres .category-title::before { background: var(--text-muted); }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); display: none; }
+    .empty-state.visible { display: block; }
+    footer { text-align: center; padding-top: 40px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .projects-grid { grid-template-columns: 1fr; }
+      .stats { gap: 20px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Compta SYSCOHADA</h1>
-  <p>Bienvenue sur le site gratuit de <strong>Emma</strong>, hébergé avec GitHub Pages.</p>
-  <div class="card">
-    <h2>Projets</h2>
-    <ul>
-      <li><a href="https://github.com/Emma1208/ma-compta-syscohada">ma-compta-syscohada</a> — application de comptabilité SYSCOHADA</li>
-      <li><a href="https://github.com/Emma1208/test-db-app">test-db-app</a> — stockage de données via data.json</li>
-    </ul>
+  <div class="container">
+    <header>
+      <h1>Emma1208</h1>
+      <p class="subtitle">Développeur full-stack • Pédagogie • Comptabilité SYSCOHADA • Bots & Automation</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-value" id="total-repos">0</div><div class="stat-label">Repos</div></div>
+        <div class="stat"><div class="stat-value" id="total-stars">0</div><div class="stat-label">Stars</div></div>
+        <div class="stat"><div class="stat-value" id="total-forks">0</div><div class="stat-label">Forks</div></div>
+        <div class="stat"><div class="stat-value" id="categories-count">0</div><div class="stat-label">Catégories</div></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="🔍 Rechercher un projet..." aria-label="Rechercher">
+      </div>
+      <div id="filter-buttons"></div>
+    </div>
+
+    <main id="projects-container"></main>
+
+    <div class="empty-state" id="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 16px; opacity: 0.5;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <p>Aucun projet ne correspond à votre recherche.</p>
+    </div>
+
+    <footer>
+      <p>Hébergé sur <a href="https://pages.github.com">GitHub Pages</a> • Mis à jour automatiquement via API GitHub</p>
+      <p><a href="https://github.com/Emma1208" target="_blank" rel="noopener">@Emma1208 sur GitHub</a></p>
+    </footer>
   </div>
-  <p><em>Domaine gratuit : emma1208.github.io</em></p>
+
+  <script>
+    const REPOS = [
+      {"name":"pedahp","description":"pedahp — assistant de préparation pédagogique : cinq documents par semaine de cours","visibility":"PUBLIC","updatedAt":"2026-12-05T08:55:19Z","url":"https://github.com/Emma1208/pedahp","primaryLanguage":{"name":"HTML"},"stargazerCount":0,"forkCount":0,"category":"pedago"},
+      {"name":"ia-test","description":"App IA pedagogique - prevision semaine par semaine Minga La Paix","visibility":"PUBLIC","updatedAt":"2026-11-30T09:34:59Z","url":"https://github.com/Emma1208/ia-test","primaryLanguage":{"name":"HTML"},"stargazerCount":0,"forkCount":0,"category":"pedago"},
+      {"name":"gestion-de-classe","description":"Application Gestion de classe avec base de donnees bdd.json","visibility":"PUBLIC","updatedAt":"2026-11-26T22:51:38Z","url":"https://github.com/Emma1208/gestion-de-classe","primaryLanguage":{"name":"HTML"},"stargazerCount":0,"forkCount":0,"category":"pedago"},
+      {"name":"gestion-de-classe-data","description":"Donnees utilisateurs (bdd/users/<id>.json)","visibility":"PRIVATE","updatedAt":"2026-11-29T10:45:12Z","url":"https://github.com/Emma1208/gestion-de-classe-data","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"pedago"},
+      {"name":"gestion-classe-multiuser","description":"Backend multi-utilisateurs Google OAuth + Cloudflare Worker + GitHub","visibility":"PUBLIC","updatedAt":"2026-11-29T10:45:21Z","url":"https://github.com/Emma1208/gestion-classe-multiuser","primaryLanguage":{"name":"JavaScript"},"stargazerCount":0,"forkCount":0,"category":"pedago"},
+      {"name":"ma-compta-syscohada","description":"Application de comptabilite SYSCOHADA","visibility":"PUBLIC","updatedAt":"2026-11-26T06:24:33Z","url":"https://github.com/Emma1208/ma-compta-syscohada","primaryLanguage":{"name":"HTML"},"stargazerCount":0,"forkCount":0,"category":"compta"},
+      {"name":"test2","description":"Test 2 : projet comptable SYSCOHADA transformé en Django","visibility":"PUBLIC","updatedAt":"2026-12-02T06:15:16Z","url":"https://github.com/Emma1208/test2","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"compta"},
+      {"name":"crypto-signal-bot-emk","description":"Crypto Signal Telegram Bot with Mobile Money monetization (RDC) - Orange/M-Pesa/Airtel","visibility":"PUBLIC","updatedAt":"2026-12-07T07:03:47Z","url":"https://github.com/Emma1208/crypto-signal-bot-emk","primaryLanguage":{"name":"Python"},"stargazerCount":0,"forkCount":0,"category":"infra"},
+      {"name":"hermes-skills","description":"Backup de tous les skills Hermes Agent (inter-session, persistance GitHub)","visibility":"PUBLIC","updatedAt":"2026-11-27T18:44:06Z","url":"https://github.com/Emma1208/hermes-skills","primaryLanguage":{"name":"Python"},"stargazerCount":0,"forkCount":0,"category":"infra"},
+      {"name":"hermes-pat-proxy","description":"Backend Cloudflare Worker - PAT GitHub securise pour les PWA","visibility":"PUBLIC","updatedAt":"2026-11-28T09:32:50Z","url":"https://github.com/Emma1208/hermes-pat-proxy","primaryLanguage":{"name":"JavaScript"},"stargazerCount":0,"forkCount":0,"category":"infra"},
+      {"name":"gc-auth-reset","description":"Nouveau depart OAuth GitHub","visibility":"PUBLIC","updatedAt":"2026-11-29T23:01:04Z","url":"https://github.com/Emma1208/gc-auth-reset","primaryLanguage":{"name":"JavaScript"},"stargazerCount":0,"forkCount":0,"category":"infra"},
+      {"name":"modele-cv-lm","description":"Modele CV et lettre de motivation - PWA avec bdd.json sur GitHub","visibility":"PUBLIC","updatedAt":"2026-11-27T07:18:44Z","url":"https://github.com/Emma1208/modele-cv-lm","primaryLanguage":{"name":"HTML"},"stargazerCount":0,"forkCount":0,"category":"cv"},
+      {"name":"cv-lettre-templates","description":"Templates reutilisables de CV et lettre de motivation (KAKESA MUDIMBA) - PDF/DOCX/LaTeX","visibility":"PUBLIC","updatedAt":"2026-07-18T16:37:33Z","url":"https://github.com/Emma1208/cv-lettre-templates","primaryLanguage":{"name":"Python"},"stargazerCount":0,"forkCount":0,"category":"cv"},
+      {"name":"test-db-app","description":"App de test avec data.json","visibility":"PUBLIC","updatedAt":"2026-11-26T03:38:28Z","url":"https://github.com/Emma1208/test-db-app","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"autres"},
+      {"name":"Emma1208.github.io","description":"Site GitHub Pages - Compta SYSCOHADA","visibility":"PUBLIC","updatedAt":"2026-11-26T05:12:08Z","url":"https://github.com/Emma1208/Emma1208.github.io","primaryLanguage":{"name":"HTML"},"stargazerCount":0,"forkCount":0,"category":"autres"},
+      {"name":"USA","description":"ALEATOIRE","visibility":"PUBLIC","updatedAt":"2025-10-30T11:27:05Z","url":"https://github.com/Emma1208/USA","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"autres"},
+      {"name":"compta-syscohada","description":"","visibility":"PUBLIC","updatedAt":"2026-11-25T10:03:57Z","url":"https://github.com/Emma1208/compta-syscohada","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"autres"},
+      {"name":"compta-syscohada.","description":"Application de comptabilité ","visibility":"PUBLIC","updatedAt":"2026-11-25T09:31:24Z","url":"https://github.com/Emma1208/compta-syscohada.","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"autres"},
+      {"name":"As","description":"","visibility":"PUBLIC","updatedAt":"2026-11-25T10:32:44Z","url":"https://github.com/Emma1208/As","primaryLanguage":null,"stargazerCount":0,"forkCount":0,"category":"autres"}
+    ];
+
+    const CATEGORIES = {
+      pedago: { label: "🎓 Pédagogie", count: 0 },
+      compta: { label: "💰 Comptabilité SYSCOHADA", count: 0 },
+      infra: { label: "🤖 Infra / Bots / Automation", count: 0 },
+      cv: { label: "📄 CV / Templates", count: 0 },
+      autres: { label: "📦 Autres / Anciens", count: 0 }
+    };
+
+    const LANG_COLORS = {
+      HTML: '#e34f26', JavaScript: '#f7df1e', Python: '#3776ab',
+      TypeScript: '#3178c6', CSS: '#1572b6', Shell: '#89e051',
+      null: '#8b949e'
+    };
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function init() {
+      countCategories();
+      renderFilterButtons();
+      renderProjects();
+      updateStats();
+      bindEvents();
+    }
+
+    function countCategories() {
+      REPOS.forEach(r => { if (CATEGORIES[r.category]) CATEGORIES[r.category].count++; });
+    }
+
+    function renderFilterButtons() {
+      const container = document.getElementById('filter-buttons');
+      container.innerHTML = `
+        <button class="filter-btn active" data-filter="all">Tous</button>
+        ${Object.entries(CATEGORIES).map(([key, cat]) => 
+          `<button class="filter-btn" data-filter="${key}">${cat.label} (${cat.count})</button>`
+        ).join('')}
+      `;
+    }
+
+    function renderProjects() {
+      const container = document.getElementById('projects-container');
+      const emptyState = document.getElementById('empty-state');
+      
+      let filtered = REPOS.filter(repo => {
+        const matchesFilter = currentFilter === 'all' || repo.category === currentFilter;
+        const matchesSearch = !searchQuery || 
+          repo.name.toLowerCase().includes(searchQuery) ||
+          repo.description.toLowerCase().includes(searchQuery) ||
+          (repo.primaryLanguage?.name?.toLowerCase().includes(searchQuery) || '');
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.add('visible');
+        return;
+      }
+      emptyState.classList.remove('visible');
+
+      container.innerHTML = '';
+      Object.keys(CATEGORIES).forEach(catKey => {
+        const catRepos = filtered.filter(r => r.category === catKey);
+        if (catRepos.length === 0) return;
+        
+        const section = document.createElement('section');
+        section.className = `category-section cat-${catKey}`;
+        section.innerHTML = `
+          <h2 class="category-title">${CATEGORIES[catKey].label}</h2>
+          <div class="projects-grid" id="grid-${catKey}"></div>
+        `;
+        container.appendChild(section);
+        
+        const grid = section.querySelector('.projects-grid');
+        catRepos.forEach(repo => grid.appendChild(createProjectCard(repo)));
+      });
+    }
+
+    function createProjectCard(repo) {
+      const card = document.createElement('article');
+      card.className = 'project-card';
+      card.dataset.name = repo.name.toLowerCase();
+      card.dataset.category = repo.category;
+      
+      const lang = repo.primaryLanguage?.name;
+      const langColor = lang ? LANG_COLORS[lang] : LANG_COLORS.null;
+      const updated = new Date(repo.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+      
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-icon" style="background: ${langColor}22; color: ${langColor};">
+            ${getLangIcon(lang)}
+          </div>
+          <div class="card-info">
+            <a href="${repo.url}" target="_blank" rel="noopener" class="project-name">${repo.name}</a>
+            <span class="project-visibility visibility-${repo.visibility.toLowerCase()}">${repo.visibility}</span>
+          </div>
+        </div>
+        <p class="project-desc">${repo.description || '<em>Aucune description</em>'}</p>
+        <div class="card-meta">
+          <span class="meta-item">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+            ${repo.stargazerCount}
+          </span>
+          <span class="meta-item">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 2.122a2.25 2.25 0 10-1.5 0 2.25 2.25 0 001.5 0zm8.438.527a.75.75 0 10-1.497-.135 26.128 26.128 0 01-4.282 0 .75.75 0 10-.105 1.498c.98 0 2.37.288 3.66.835a26.476 26.476 0 012.22 0c1.29-.547 2.68-.835 3.66-.835a.75.75 0 10-.106-1.498 26.112 26.112 0 01-4.282 0zM5 9.5a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"></path></svg>
+            ${repo.forkCount}
+          </span>
+          ${lang ? `<span class="meta-item"><span class="lang-badge" style="background: ${langColor}22; color: ${langColor};">${lang}</span></span>` : ''}
+          <span class="meta-item">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 0a1.5 1.5 0 00-1.5 1.5v13a1.5 1.5 0 001.5 1.5h13a1.5 1.5 0 001.5-1.5v-13a1.5 1.5 0 00-1.5-1.5h-13zm13 1a.5.5 0 01.5.5v13a.5.5 0 01-.5.5h-13a.5.5 0 01-.5-.5v-13a.5.5 0 01.5-.5h13zM8 15.5a7.5 7.5 0 110-15 7.5 7.5 0 010 15zm0-13a5.5 5.5 0 100 11 5.5 5.5 0 000-11z"></path></svg>
+            ${updated}
+          </span>
+        </div>
+        <div class="card-footer">
+          <a href="${repo.url}" target="_blank" rel="noopener" class="btn btn-primary">Voir le code</a>
+          <a href="${repo.url.replace('github.com', 'github.com/Emma1208')}/issues" target="_blank" rel="noopener" class="btn btn-secondary">Issues</a>
+        </div>
+      `;
+      return card;
+    }
+
+    function getLangIcon(lang) {
+      const icons = {
+        HTML: '<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
+        JavaScript: '<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.36z"/></svg>',
+        Python: '<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.21c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>'
+      };
+      return icons[lang] || '<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>';
+    }
+
+    function updateStats() {
+      const publicRepos = REPOS.filter(r => r.visibility === 'PUBLIC').length;
+      const totalStars = REPOS.reduce((sum, r) => sum + r.stargazerCount, 0);
+      const totalForks = REPOS.reduce((sum, r) => sum + r.forkCount, 0);
+      const catCount = Object.keys(CATEGORIES).length;
+      
+      document.getElementById('total-repos').textContent = publicRepos;
+      document.getElementById('total-stars').textContent = totalStars;
+      document.getElementById('total-forks').textContent = totalForks;
+      document.getElementById('categories-count').textContent = catCount;
+    }
+
+    function bindEvents() {
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderProjects();
+      });
+
+      document.getElementById('filter-buttons').addEventListener('click', (e) => {
+        if (e.target.classList.contains('filter-btn')) {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          currentFilter = e.target.dataset.filter;
+          renderProjects();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
 </body>
 </html>
