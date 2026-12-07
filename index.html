@@ -673,6 +673,67 @@
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
+
+    /* ===== COPY FEEDBACK ===== */
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--bg-card);
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 2000;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+    .copy-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .copy-toast i { color: var(--green); margin-right: 6px; }
+
+    .copy-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 4, 9, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2100;
+    }
+    .copy-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      width: min(720px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .copy-box h3 { font-size: 1rem; color: var(--text); margin: 0; }
+    .copy-box p { font-size: 0.82rem; color: var(--text-secondary); margin: 0; }
+    .copy-box textarea {
+      width: 100%;
+      height: 40vh;
+      min-height: 220px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      resize: vertical;
+    }
+    .copy-box .copy-actions { display: flex; justify-content: flex-end; }
   </style>
 </head>
 <body>
@@ -964,21 +1025,24 @@
         text = '';
       }
 
+      btn.disabled = false;
+      btn.innerHTML = origText;
+
       if (!text) {
-        btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Échec';
-        btn.disabled = false;
-        setTimeout(() => { btn.innerHTML = origText; }, 2500);
+        btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Introuvable';
+        setTimeout(() => { btn.innerHTML = origText; }, 2600);
         return;
       }
 
       const copied = await writeToClipboard(text);
+
       if (copied) {
         btn.innerHTML = '<i class="fas fa-check"></i> Code copié!';
+        setTimeout(() => { btn.innerHTML = origText; }, 2000);
+        showCopyToast(name, text.length);
       } else {
-        btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Échec';
+        showManualCopy(text, name);
       }
-      btn.disabled = false;
-      setTimeout(() => { btn.innerHTML = origText; }, 2000);
     }
 
     // Fetch the complete index.html source, rejecting error pages and empty files
@@ -1023,6 +1087,55 @@
       document.body.removeChild(ta);
       return ok;
     }
+
+    // Confirm what was copied, with the exact size
+    function showCopyToast(name, length) {
+      const old = document.querySelector('.copy-toast');
+      if (old) old.remove();
+      const toast = document.createElement('div');
+      toast.className = 'copy-toast';
+      toast.setAttribute('role', 'status');
+      toast.innerHTML = '<i class="fas fa-check-circle"></i> Code copié : ' + escapeHtml(name) + '/index.html complet — ' + formatCount(length) + ' caractères';
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('visible'));
+      setTimeout(() => {
+        toast.classList.remove('visible');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // If the browser refuses clipboard access, let the owner copy by hand
+    function showManualCopy(text, name) {
+      const overlay = document.createElement('div');
+      overlay.className = 'copy-overlay';
+      overlay.innerHTML =
+        '<div class="copy-box">' +
+          '<h3>Copie manuelle — ' + escapeHtml(name) + '/index.html</h3>' +
+          '<p>Le code est sélectionné : appuyez sur Ctrl+C (ou ⌘+C) pour le copier, puis fermez cette fenêtre.</p>' +
+          '<textarea readonly></textarea>' +
+          '<div class="copy-actions"><button type="button" class="btn btn-secondary btn-sm">Fermer</button></div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      const area = overlay.querySelector('textarea');
+      area.value = text;
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      const close = () => overlay.remove();
+      overlay.querySelector('button').addEventListener('click', close);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function formatCount(value) {
+      return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
     function formatDate(iso) {
       const d = new Date(iso);
       return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
