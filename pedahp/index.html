@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>pedahp — Assistant de préparation pédagogique</title>
 <meta name="theme-color" content="#16345f">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="pedahp">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316345f'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='38' font-weight='700' fill='%23f4b860' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316345f'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='38' font-weight='700' fill='%23f4b860' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <style>
 :root{--navy:#1F3364;--bg:#f4f6fa;--card:#fff;--ink:#1b2440;--muted:#66708a;--line:#dde3ee;--ok:#2e7d52;--err:#b3261e}
@@ -33,6 +38,7 @@ small.hint{color:var(--muted);font-size:12px}
 .hint{color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}label+input,label+select,label+textarea{margin-bottom:5px}.msg:empty{display:none}.file{gap:10px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}details{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}summary{cursor:pointer;color:var(--navy);font-weight:600}.lot{padding:12px 0;border-bottom:1px solid var(--line)}.lot:last-child{border:0}.lot h4{margin:0 0 4px}.path{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:5px}button:disabled{opacity:.55;cursor:not-allowed}[hidden]{display:none!important}.tag{display:inline-block;background:#eef2f9;border-radius:99px;padding:3px 9px;color:var(--navy);font-size:12px}.progress{width:100%}
 
 header{padding:22px max(20px,calc((100% - 948px)/2));display:block}header h1{font-size:clamp(19px,3.5vw,25px)}header p{margin:3px 0 0}nav{padding-left:max(0px,calc((100% - 948px)/2));scrollbar-width:thin}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;margin:0 0 16px;list-style:none}.steps li{padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:#fff;font-size:13px}.steps [aria-current=step]{background:var(--navy);border-color:var(--navy);color:white;font-weight:700}.review-tabs{display:flex;gap:7px;flex-wrap:wrap}.review-tabs .ghost[aria-pressed=true]{background:var(--navy);color:white}.review-body{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.review-body textarea{min-height:320px}.review-body .row textarea{min-height:76px}.checkline{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px}.checkline input{width:auto;margin:0}.notice{padding:11px 13px;border-radius:8px;background:#eef2f9;color:var(--navy);font-size:13px}.danger{color:var(--err)}:focus-visible{outline:2px solid #245eaa;outline-offset:2px}fieldset{padding:0;border:0;margin:0;min-width:0}.review-header{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}.review-header h2{margin:0}.msg.err{white-space:pre-wrap}@media(max-width:540px){.steps li{font-size:12px;padding:7px 6px}.card{padding:14px}.row>*{min-width:145px}main{padding:0 10px}}
+.nav-install{background:#f4b860;color:#1b2440;border:0;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto}.nav-install:disabled{opacity:.6;cursor:wait}
 </style>
 <style>#storage_session:not([hidden]){display:block;background:#fff6df;color:#624500;border:1px solid #e2c47d;border-radius:10px;padding:.8rem 1rem;margin:.75rem 0}#storage_session p{margin:.45rem 0}#connection_display>summary{font-size:1.15rem;font-weight:700;cursor:pointer;color:#1f3364}#connection_form{margin-top:.9rem}</style>
 <script>
@@ -21911,6 +21917,7 @@ var __async = (__this, __arguments, generator) => {
 <button data-t="archive">Classeur</button>
 <button data-t="import">Sources pédagogiques</button>
 <button data-t="settings">Paramètres</button>
+<button id="btn_install" class="nav-install" hidden>📥 Installer l'app</button>
 </nav>
 <main>
 
@@ -24641,6 +24648,44 @@ async function resetPedData(){
 
 pedahpBoot();
 loadIAProviders();
+
+/* ---------- PWA Service Worker & Install ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js', {scope: './'})
+    .then(reg => console.log('[PWA] SW registered', reg.scope))
+    .catch(err => console.warn('[PWA] SW registration failed', err));
+}
+
+let deferredPrompt = null;
+const installBtn = document.getElementById('btn_install');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(installBtn) installBtn.hidden = false;
+});
+
+if(installBtn){
+  installBtn.addEventListener('click', async () => {
+    if(!deferredPrompt) return;
+    installBtn.disabled = true;
+    installBtn.textContent = '⏳ Installation...';
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    if(outcome === 'accepted'){
+      installBtn.textContent = '✅ Installée';
+      setTimeout(() => { installBtn.hidden = true; installBtn.textContent = '📥 Installer l\'app'; installBtn.disabled = false; }, 2000);
+    }else{
+      installBtn.textContent = '📥 Installer l\'app';
+      installBtn.disabled = false;
+    }
+    deferredPrompt = null;
+  });
+}
+
+if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true){
+  if(installBtn) installBtn.hidden = true;
+}
 })();
 </script>
 </body>
