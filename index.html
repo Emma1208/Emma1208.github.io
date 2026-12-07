@@ -932,8 +932,8 @@
               <i class="fas fa-download"></i> Télécharger
             </a>
           ` : ''}
-          <button class="btn btn-copy-code btn-sm card-btn" onclick="copyCode(event, '${repo.name.replace(/'/g, "\\'")}', '${(repo.description || '').replace(/'/g, "\\'")}', '${(repo.demoUrl || '').replace(/'/g, "\\'")}', '${(repo.category || '').replace(/'/g, "\\'")}')" aria-label="Copier les informations du projet ${repo.name}" title="Copier les infos du projet">
-            <i class="fas fa-copy"></i> Copier
+          <button class="btn btn-copy-code btn-sm card-btn" onclick="copyCode(event, '${repo.name.replace(/'/g, "\\'")}', '${(repo.description || '').replace(/'/g, "\\'")}', '${(repo.demoUrl || '').replace(/'/g, "\\'")}', '${(repo.category || '').replace(/'/g, "\\'")}')" aria-label="Copier le code du projet ${repo.name}" title="Copier le code source">
+            <i class="fas fa-copy"></i> Copier code
           </button>
           <a href="${repo.url}" target="_blank" rel="noopener" class="btn btn-code btn-sm card-btn" aria-label="Voir le code source de ${repo.name}">
             <i class="fab fa-github"></i> Code
@@ -947,14 +947,45 @@
     function copyCode(event, name, desc, demoUrl, category) {
       const catLabel = CATEGORIES[category]?.label || 'Non catégorisé';
       const text = `Projet: ${name}\nCatégorie: ${catLabel}\nDescription: ${desc}\nDémo: ${demoUrl || 'Non disponible'}\nGitHub: ${REPOS.find(r => r.name === name)?.url || window.location.origin}`;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = event.target.closest('.btn-copy-code');
-        const origText = btn.innerHTML;
+      const btn = event.target.closest('.btn-copy-code');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Copie...';
+
+      // Try modern clipboard API first
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showCopied(btn, origText);
+        }).catch(() => {
+          fallbackCopy(text, btn, origText);
+        });
+      } else {
+        fallbackCopy(text, btn, origText);
+      }
+
+      function fallbackCopy(text, btn, origText) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showCopied(btn, origText);
+        } catch (e) {
+          btn.innerHTML = origText;
+          btn.disabled = false;
+          alert('Impossible de copier - veuillez sélectionner et copier manuellement');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function showCopied(btn, origText) {
         btn.innerHTML = '<i class="fas fa-check"></i> Copié!';
+        btn.disabled = false;
         setTimeout(() => { btn.innerHTML = origText; }, 2000);
-      }).catch(() => {
-        alert('Impossible de copier - veuillez sélectionner et copier manuellement');
-      });
+      }
     }
 
     function formatDate(iso) {
