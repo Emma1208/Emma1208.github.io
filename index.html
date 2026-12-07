@@ -556,20 +556,21 @@
 
     .card-footer {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
       margin-top: auto;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .card-btn {
-      flex: 1;
-      min-width: 140px;
+      flex: 0 0 auto;
+      min-width: 130px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-demo {
@@ -592,6 +593,16 @@
       box-shadow: 0 4px 16px rgba(240, 136, 62, 0.3);
     }
 
+    .btn-copy-code {
+      background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+      border-color: #7c3aed;
+      color: #fff;
+    }
+    .btn-copy-code:hover:not(:disabled) {
+      background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+    }
+
     .btn-code {
       background: var(--bg-elevated);
       border-color: var(--border);
@@ -603,7 +614,7 @@
       color: var(--accent);
     }
 
-    .btn-code i, .btn-demo i, .btn-download i { font-size: 0.85rem; }
+    .btn-code i, .btn-demo i, .btn-download i, .btn-copy-code i { font-size: 0.85rem; }
 
     /* ===== EMPTY STATE ===== */
     .empty-state {
