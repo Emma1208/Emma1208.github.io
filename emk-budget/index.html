@@ -216,6 +216,7 @@ const defaultCategories=[
 let data=load();
 window.getAppData = () => data;
 window.saveAppData = save;
+window.renderApp = render;
 let pendingExpense=null;
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -699,7 +700,7 @@ $('ghPull').addEventListener('click', async () => {
       appData.categories = content.apps['emk-budget'].categories || appData.categories;
       appData.transactions = content.apps['emk-budget'].transactions || appData.transactions;
       window.saveAppData();
-      render();
+      window.renderApp();
       updateGhPreview();
       ghStatus(`Données récupérées depuis GitHub (SHA: ${sha.slice(0,7)}).`, false);
     } else {
