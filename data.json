@@ -1,18 +1,86 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T10:05:00.000Z",
+  "updatedAt": "2026-12-19T11:12:45.433Z",
   "apps": {
     "emk-budget": {
       "categories": [
-        {"name": "Logement et charges", "rate": 35, "subs": ["Moto", "TÃ©lÃ©phone", "Abonnement"]},
-        {"name": "Alimentation et transport", "rate": 16.7, "subs": ["DÃ©placement", "JeÃ»ne", "Repas", "Sac de maÃ¯s"]},
-        {"name": "SantÃ© et assurance", "rate": 5, "subs": ["Consultation", "MÃ©dicaments", "Assurance"]},
-        {"name": "Loisirs et envies", "rate": 15, "subs": ["Copines", "VÃªtements", "Sorties"]},
-        {"name": "Ã‰pargne de sÃ©curitÃ©", "rate": 13.3, "subs": ["Ã‰pargne"]},
-        {"name": "Investissement long terme", "rate": 10, "subs": ["Investissement"]},
-        {"name": "Provision annuelle", "rate": 5, "subs": ["Provision annuelle"]}
+        {
+          "name": "Logement et charges",
+          "rate": 35,
+          "subs": [
+            "Moto",
+            "Téléphone",
+            "Abonnement"
+          ]
+        },
+        {
+          "name": "Alimentation et transport",
+          "rate": 16.7,
+          "subs": [
+            "Déplacement",
+            "Jeûne",
+            "Repas",
+            "Sac de maïs"
+          ]
+        },
+        {
+          "name": "Santé et assurance",
+          "rate": 5,
+          "subs": [
+            "Consultation",
+            "Médicaments",
+            "Assurance"
+          ]
+        },
+        {
+          "name": "Loisirs et envies",
+          "rate": 15,
+          "subs": [
+            "Copines",
+            "Vêtements",
+            "Sorties"
+          ]
+        },
+        {
+          "name": "Épargne de sécurité",
+          "rate": 13.3,
+          "subs": [
+            "Épargne"
+          ]
+        },
+        {
+          "name": "Investissement long terme",
+          "rate": 10,
+          "subs": [
+            "Investissement"
+          ]
+        },
+        {
+          "name": "Provision annuelle",
+          "rate": 5,
+          "subs": [
+            "Provision annuelle"
+          ]
+        }
       ],
-      "transactions": []
+      "transactions": [
+        {
+          "id": "7fcff0da-0afe-4ad7-bf75-a51d8196251c",
+          "type": "revenu",
+          "date": "2026-12-19",
+          "description": "Moto",
+          "amount": 50000,
+          "allocations": {
+            "Logement et charges": 17500,
+            "Alimentation et transport": 8350,
+            "Santé et assurance": 2500,
+            "Loisirs et envies": 7500,
+            "Épargne de sécurité": 6650,
+            "Investissement long terme": 5000,
+            "Provision annuelle": 2500
+          }
+        }
+      ]
     }
   }
 }
