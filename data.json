@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T11:12:45.433Z",
+  "updatedAt": "2026-12-19T11:37:05.008Z",
   "apps": {
     "emk-budget": {
       "categories": [
@@ -9,7 +9,7 @@
           "rate": 35,
           "subs": [
             "Moto",
-            "Téléphone",
+            "TÃ©lÃ©phone",
             "Abonnement"
           ]
         },
@@ -17,18 +17,18 @@
           "name": "Alimentation et transport",
           "rate": 16.7,
           "subs": [
-            "Déplacement",
-            "Jeûne",
+            "DÃ©placement",
+            "JeÃ»ne",
             "Repas",
-            "Sac de maïs"
+            "Sac de maÃ¯s"
           ]
         },
         {
-          "name": "Santé et assurance",
+          "name": "SantÃ© et assurance",
           "rate": 5,
           "subs": [
             "Consultation",
-            "Médicaments",
+            "MÃ©dicaments",
             "Assurance"
           ]
         },
@@ -37,15 +37,15 @@
           "rate": 15,
           "subs": [
             "Copines",
-            "Vêtements",
+            "VÃªtements",
             "Sorties"
           ]
         },
         {
-          "name": "Épargne de sécurité",
+          "name": "Ã‰pargne de sÃ©curitÃ©",
           "rate": 13.3,
           "subs": [
-            "Épargne"
+            "Ã‰pargne"
           ]
         },
         {
@@ -73,9 +73,9 @@
           "allocations": {
             "Logement et charges": 17500,
             "Alimentation et transport": 8350,
-            "Santé et assurance": 2500,
+            "SantÃ© et assurance": 2500,
             "Loisirs et envies": 7500,
-            "Épargne de sécurité": 6650,
+            "Ã‰pargne de sÃ©curitÃ©": 6650,
             "Investissement long terme": 5000,
             "Provision annuelle": 2500
           }
