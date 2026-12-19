@@ -215,6 +215,7 @@ const defaultCategories=[
 ];
 let data=load();
 window.getAppData = () => data;
+window.saveAppData = save;
 let pendingExpense=null;
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -222,7 +223,7 @@ const monthOf=d=>String(d||today()).slice(0,7);
 const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Math.round(Number(n)||0))+' FC';
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.categories)&&Array.isArray(x.transactions))return x;}catch(e){}return {categories:structuredClone(defaultCategories),transactions:[]};}
-function save(){localStorage.setItem(KEY,JSON.stringify(data)); pushToGitHub();}
+function save(){localStorage.setItem(KEY,JSON.stringify(data)); if (window.pushToGitHub) window.pushToGitHub();}
 function cats(){return data.categories;}
 function monthTransactions(m){return data.transactions.filter(t=>monthOf(t.date)===m);}
 function totals(m){const ts=monthTransactions(m);return {income:ts.filter(t=>t.type==='revenu').reduce((s,t)=>s+t.amount,0),spent:ts.filter(t=>t.type==='depense').reduce((s,t)=>s+t.amount,0)};}
@@ -697,7 +698,7 @@ $('ghPull').addEventListener('click', async () => {
       const appData = window.getAppData();
       appData.categories = content.apps['emk-budget'].categories || appData.categories;
       appData.transactions = content.apps['emk-budget'].transactions || appData.transactions;
-      save();
+      window.saveAppData();
       render();
       updateGhPreview();
       ghStatus(`Données récupérées depuis GitHub (SHA: ${sha.slice(0,7)}).`, false);
