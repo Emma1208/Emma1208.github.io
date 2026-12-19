@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T11:58:44.005Z",
+  "updatedAt": "2026-12-19T13:43:16.234Z",
   "apps": {
     "emk-budget": {
       "categories": [
@@ -79,6 +79,15 @@
             "Investissement long terme": 5000,
             "Provision annuelle": 2500
           }
+        },
+        {
+          "id": "0e104374-c50b-45b3-8bf4-53dc72f2f984",
+          "type": "depense",
+          "date": "2026-12-19",
+          "description": "Jus",
+          "amount": 500,
+          "category": "Alimentation et transport",
+          "subcategory": "Repas"
         }
       ]
     }
