@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T13:43:16.234Z",
+  "updatedAt": "2026-12-19T16:54:23.292Z",
   "apps": {
     "emk-budget": {
       "categories": [
@@ -88,6 +88,22 @@
           "amount": 500,
           "category": "Alimentation et transport",
           "subcategory": "Repas"
+        },
+        {
+          "id": "a8a76112-6f9d-43a9-926e-85e63849f4cb",
+          "type": "revenu",
+          "date": "2026-12-19",
+          "description": "Salaire",
+          "amount": 67500,
+          "allocations": {
+            "Logement et charges": 23625,
+            "Alimentation et transport": 11273,
+            "Santé et assurance": 3375,
+            "Loisirs et envies": 10125,
+            "Épargne de sécurité": 8978,
+            "Investissement long terme": 6750,
+            "Provision annuelle": 3374
+          }
         }
       ]
     }
