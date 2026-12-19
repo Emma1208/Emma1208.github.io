@@ -214,6 +214,7 @@ const defaultCategories=[
  {name:'Provision annuelle',rate:5,subs:['Provision annuelle']}
 ];
 let data=load();
+window.getAppData = () => data;
 let pendingExpense=null;
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -610,8 +611,8 @@ function updateGhUI() {
 }
 
 function updateGhPreview() {
-  const data = { categories: data.categories, transactions: data.transactions };
-  $('ghDataPreview').textContent = JSON.stringify(data, null, 2);
+  const appData = window.getAppData();
+  $('ghDataPreview').textContent = JSON.stringify({ categories: appData.categories, transactions: appData.transactions }, null, 2);
 }
 
 async function ghRequest(method, endpoint, body) {
@@ -655,13 +656,14 @@ async function ghPutFile(content, sha, message) {
 }
 
 function buildDataJson() {
+  const appData = window.getAppData();
   return {
     version: 1,
     updatedAt: new Date().toISOString(),
     apps: {
       'emk-budget': {
-        categories: data.categories,
-        transactions: data.transactions
+        categories: appData.categories,
+        transactions: appData.transactions
       }
     }
   };
@@ -692,8 +694,9 @@ $('ghPull').addEventListener('click', async () => {
   try {
     const { content, sha } = await ghGetFile();
     if (content.apps?.['emk-budget']) {
-      data.categories = content.apps['emk-budget'].categories || data.categories;
-      data.transactions = content.apps['emk-budget'].transactions || data.transactions;
+      const appData = window.getAppData();
+      appData.categories = content.apps['emk-budget'].categories || appData.categories;
+      appData.transactions = content.apps['emk-budget'].transactions || appData.transactions;
       save();
       render();
       updateGhPreview();
