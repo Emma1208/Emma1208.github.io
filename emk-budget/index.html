@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Emk Budget</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#29384e;--text:#edf3fb;--muted:#9aabc1;--accent:#65d6ad;--blue:#79aaff;--red:#ff8585;--gold:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2b 55%,#0c1422);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:24px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#101a2acc}
+h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:20px 16px 48px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}
+.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 15px;border-radius:12px;font-weight:650;cursor:pointer}
+.tab.active{background:var(--accent);color:#082016;border-color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px;box-shadow:0 12px 30px #0002}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0c1625;color:var(--text);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+button{font:inherit}.btn{border:0;border-radius:10px;padding:12px 16px;background:var(--accent);color:#082016;font-weight:750;cursor:pointer}.btn.secondary{background:#263951;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#4b2630;color:#ffd9d9}.btn.small{padding:8px 11px;font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:5px}
+.money{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.positive{color:var(--accent)}.negative{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:12px}td:last-child,th:last-child{text-align:right}
+.table-wrap{overflow-x:auto}.bar{height:8px;background:#29384e;border-radius:99px;overflow:hidden;min-width:70px}.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.category-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:10px}
+.category-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.category-head strong{font-size:14px}.category-head small{display:block;color:var(--muted);margin-top:3px}
+.badge{font-size:12px;color:var(--accent);white-space:nowrap}.hidden{display:none!important}
+.notice{padding:12px;border-radius:10px;background:#253348;color:#c7d8ed;font-size:13px;margin:12px 0}
+.warning{background:#493a20;color:#ffe4a3}.success{background:#173a31;color:#b8f3dc}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.chat-log{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding:12px;background:#0c1625;border:1px solid var(--line);border-radius:12px;margin:12px 0}.chat-msg{max-width:88%;padding:11px 13px;border-radius:13px;line-height:1.45;white-space:pre-wrap}.chat-msg.user{align-self:flex-end;background:#244b43;color:#eafff6}.chat-msg.ai{align-self:flex-start;background:#1b2a40;color:var(--text)}.chat-pending{border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:10px;color:#ffe4a3;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--text);width:min(520px,calc(100% - 24px));padding:20px;box-shadow:0 24px 80px #0009}
+dialog::backdrop{background:#0009}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+@media(max-width:650px){.grid,.grid3{grid-template-columns:1fr}.panel{padding:14px}h1{font-size:22px}.stat strong{font-size:19px}table{min-width:570px}}
+
+/* Panneaux repliables */
+.panel{overflow:hidden}
+.panel-collapse-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 0 2px;border:0;background:transparent;color:var(--text);text-align:left;font:inherit;font-weight:700;cursor:pointer}
+.panel-collapse-title{font-size:17px}
+.panel-collapse-icon{flex:0 0 auto;color:var(--accent);font-size:20px;transition:transform .18s ease}
+.panel-collapse-toggle[aria-expanded="true"] .panel-collapse-icon{transform:rotate(180deg)}
+.panel-collapse-content[hidden]{display:none!important}
+.panel-collapse-content{padding-top:12px}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="application-name" content="Emk Budget">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emk Budget">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body>
+<header><h1>Emk Budget</h1><p>Répartis tes revenus, suis tes dépenses et garde le contrôle de tes enveloppes.</p></header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="saisie">Revenus & dépenses</button>
+    <button class="tab" data-tab="budget">Budget du mois</button>
+    <button class="tab" data-tab="historique">Historique</button>
+    <button class="tab" data-tab="reglages">Catégories & barème</button>
+  </div>
+
+  <section id="saisie" class="view">
+    <div class="grid3" id="summaryStats"></div>
+    <div class="panel">
+      <h2>Enregistrer un revenu</h2>
+      <div class="grid">
+        <div><label for="incomeAmount">Montant reçu (FC)</label><input id="incomeAmount" type="number" min="1" step="1" placeholder="Ex. 100000"></div>
+        <div><label for="incomeDate">Date du revenu</label><input id="incomeDate" type="date"></div>
+      </div>
+      <div style="margin-top:12px"><label for="incomeNote">Description (facultatif)</label><input id="incomeNote" placeholder="Ex. Salaire, activité, prime..."></div>
+      <div class="actions"><button class="btn" id="addIncome">Répartir ce revenu</button></div>
+      <div class="notice">Chaque nouveau revenu est réparti selon le barème actif du mois. Les enveloppes s'additionnent aux montants déjà attribués ce mois-ci.</div>
+    </div>
+    <div class="panel">
+      <h2>Enregistrer une dépense</h2>
+      <div class="grid">
+        <div><label for="expenseAmount">Montant dépensé (FC)</label><input id="expenseAmount" type="number" min="1" step="1" placeholder="Ex. 5000"></div>
+        <div><label for="expenseDate">Date de la dépense</label><input id="expenseDate" type="date"></div>
+      </div>
+      <div style="margin-top:12px"><label for="expenseDescription">Qu'as-tu acheté ou payé ?</label><input id="expenseDescription" placeholder="Ex. J'ai payé l'abonnement du téléphone"></div>
+      <div class="actions"><button class="btn" id="classifyExpense">Identifier la dépense avec l’IA</button></div>
+      <div class="notice">L’IA choisit automatiquement la catégorie et la sous-catégorie. Vérifie sa proposition avant toute déduction.</div>
+      <div id="classificationResult" class="notice hidden"></div>
+    </div>
+    <div class="panel" id="budgetChatPanel">
+      <h2>Discussion avec ton assistant budget</h2>
+      <p class="muted">Parle-lui naturellement : explique ce que tu veux acheter, demande conseil ou précise tes dépenses. Il te proposera une catégorie et un montant. Rien n’est déduit tant que tu n’as pas répondu « OK » à une proposition claire.</p>
+      <div id="budgetChatLog" class="chat-log" aria-live="polite"><div class="chat-msg ai">Bonjour ! Je suis ton assistant budget. Tu peux me parler de tes dépenses ou me demander un conseil.</div></div>
+      <div id="chatPending" class="chat-pending hidden"></div>
+      <label for="budgetChatInput">Ton message</label>
+      <textarea id="budgetChatInput" rows="2" placeholder="Ex. J’ai payé 5 000 FC pour le transport. Est-ce raisonnable ?"></textarea>
+      <div class="actions"><button class="btn" id="sendBudgetChat">Envoyer à l’IA</button><button class="btn secondary" id="cancelChatExpense" type="button">Annuler la dépense proposée</button></div>
+    </div>
+    <div class="panel">
+      <h2>Dernières opérations</h2>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Catégorie</th><th>Montant</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="budget" class="view hidden">
+    <div class="panel">
+      <div class="grid">
+        <div><h2>Budget du mois</h2><p class="muted" style="margin:0">Consulte les enveloppes du mois choisi.</p></div>
+        <div><label for="budgetMonth">Mois à consulter</label><input id="budgetMonth" type="month"></div>
+      </div>
+      <div class="grid3" id="monthStats" style="margin-top:16px"></div>
+    </div>
+    <div class="panel"><h2>Enveloppes par catégorie</h2><div id="categoryBudgets"></div></div>
+  </section>
+
+  <section id="historique" class="view hidden">
+    <div class="panel">
+      <h2>Historique des opérations</h2>
+      <div class="grid">
+        <div><label for="historyMonth">Filtrer par mois</label><input id="historyMonth" type="month"></div>
+        <div><label for="historyType">Type d'opération</label><select id="historyType"><option value="all">Toutes</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option></select></div>
+      </div>
+      <div class="actions"><button class="btn secondary" id="exportCsv">Exporter en CSV</button></div>
+      <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Catégorie</th><th>Sous-catégorie</th><th>Montant</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="reglages" class="view hidden">
+    <div class="panel">
+      <h2>Barème de répartition</h2>
+      <p class="muted">Modifie les pourcentages si nécessaire. Le total doit toujours être égal à 100 %.</p>
+      <div class="table-wrap"><table><thead><tr><th>Catégorie</th><th>Pourcentage</th></tr></thead><tbody id="ratesRows"></tbody><tfoot><tr><th>Total</th><th id="ratesTotal">100 %</th></tr></tfoot></table></div>
+      <div id="ratesMessage" class="notice success">Le barème totalise 100 %.</div>
+      <div class="actions"><button class="btn" id="saveRates">Enregistrer le barème</button><button class="btn secondary" id="resetRates">Rétablir le barème initial</button></div>
+    </div>
+    <div class="panel">
+      <h2>Sous-catégories</h2>
+      <p class="muted">Tu peux ajouter des sous-catégories à chaque catégorie.</p>
+      <div id="subcategorySettings"></div>
+      <div style="margin-top:12px"><label for="newSubName">Nom de la nouvelle sous-catégorie</label><input id="newSubName" placeholder="Ex. Eau, électricité, transport scolaire..."></div>
+      <div class="actions"><button class="btn" id="addSubcategory">Laisser l’IA choisir la catégorie et ajouter</button></div>
+      <p class="muted" id="subcategoryAiStatus" aria-live="polite">L’IA analysera le nom et le placera dans la catégorie la plus adaptée.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Connexion IA · module Pedahp</h2>
+      <p class="muted">Configure le module IA une seule fois : sur cet appareil, le fournisseur, le modèle et la clé API seront conservés dans ce navigateur et restaurés automatiquement à la prochaine ouverture. L’IA recevra la description de la dépense et la liste des catégories, pas les autres opérations. Attention : la clé est enregistrée dans le stockage local du navigateur, sans chiffrement ; protège ton téléphone et ne partage pas ce fichier ou ce navigateur.</p>
+      <form id="pa-form">
+        <div class="grid">
+          <div><label for="pa-provider">Fournisseur</label><select id="pa-provider"></select></div>
+          <div id="pa-cf-wrap" hidden><label for="pa-cf">Compte Cloudflare</label><input id="pa-cf" type="text" autocomplete="off" maxlength="32"></div>
+          <div id="pa-key-wrap"><label for="pa-key">Clé API</label><input id="pa-key" type="password" autocomplete="off" maxlength="2048"></div>
+          <div><label for="pa-model">Modèle</label><select id="pa-model" required disabled></select></div>
+        </div>
+        <div class="grid" style="margin-top:12px">
+          <div><label><input id="pa-free" type="checkbox" checked style="width:auto;margin-right:7px">Modèles gratuits uniquement</label></div>
+          <div id="pa-plan-wrap" hidden><label><input id="pa-plan" type="checkbox" style="width:auto;margin-right:7px">Clé rattachée à un compte gratuit sans facturation</label></div>
+        </div>
+        <div class="actions"><button type="button" class="btn secondary" id="pa-list">Charger les modèles</button><button class="btn" id="pa-save" type="submit" disabled>Appliquer la connexion</button><button class="btn secondary" type="button" id="pa-test" disabled>Tester sans dépense</button><button class="btn danger" type="button" id="pa-forget">Effacer la clé enregistrée</button></div>
+        <p class="notice" id="pa-status" aria-live="polite">Choisis un fournisseur pour commencer.</p>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Données de l'application</h2>
+      <p class="muted">Les données sont enregistrées dans le stockage local de ce navigateur sur cet appareil. Elles ne sont pas automatiquement synchronisées entre plusieurs téléphones.</p>
+      <button class="btn danger" id="clearData">Effacer toutes les données</button>
+    </div>
+  </section>
+</main>
+<footer>Budget personnel • Données conservées localement sur cet appareil</footer>
+
+<dialog id="expenseDialog">
+  <h2>Confirmer la classification</h2>
+  <p class="muted" id="dialogDescription"></p>
+  <div class="grid">
+    <div><label for="confirmCategory">Catégorie</label><select id="confirmCategory"></select></div>
+    <div><label for="confirmSubcategory">Sous-catégorie</label><select id="confirmSubcategory"></select></div>
+  </div>
+  <div class="notice" id="classificationExplanation"></div>
+  <p class="muted" id="availableBalance"></p>
+  <div class="dialog-actions"><button class="btn secondary" id="cancelExpense">Annuler</button><button class="btn" id="confirmExpense">Confirmer la dépense</button></div>
+</dialog>
+
+<script>
+(() => {
+const KEY='monBudgetMensuel_v1';
+const defaultCategories=[
+ {name:'Logement et charges',rate:35,subs:['Moto','Téléphone','Abonnement']},
+ {name:'Alimentation et transport',rate:16.7,subs:['Déplacement','Jeûne','Repas','Sac de maïs']},
+ {name:'Santé et assurance',rate:5,subs:['Consultation','Médicaments','Assurance']},
+ {name:'Loisirs et envies',rate:15,subs:['Copines','Vêtements','Sorties']},
+ {name:'Épargne de sécurité',rate:13.3,subs:['Épargne']},
+ {name:'Investissement long terme',rate:10,subs:['Investissement']},
+ {name:'Provision annuelle',rate:5,subs:['Provision annuelle']}
+];
+let data=load();
+let pendingExpense=null;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const monthOf=d=>String(d||today()).slice(0,7);
+const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Math.round(Number(n)||0))+' FC';
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.categories)&&Array.isArray(x.transactions))return x;}catch(e){}return {categories:structuredClone(defaultCategories),transactions:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function cats(){return data.categories;}
+function monthTransactions(m){return data.transactions.filter(t=>monthOf(t.date)===m);}
+function totals(m){const ts=monthTransactions(m);return {income:ts.filter(t=>t.type==='revenu').reduce((s,t)=>s+t.amount,0),spent:ts.filter(t=>t.type==='depense').reduce((s,t)=>s+t.amount,0)};}
+function allocation(m,cat){return monthTransactions(m).filter(t=>t.type==='revenu').reduce((s,t)=>s+(t.allocations?.[cat]||0),0);}
+function spent(m,cat){return monthTransactions(m).filter(t=>t.type==='depense'&&t.category===cat).reduce((s,t)=>s+t.amount,0);}
+function balance(m,cat){return allocation(m,cat)-spent(m,cat);}
+function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));render();}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('incomeDate').value=today();$('expenseDate').value=today();$('budgetMonth').value=monthOf(today());$('historyMonth').value=monthOf(today());
+$('budgetMonth').addEventListener('change',renderBudget);$('historyMonth').addEventListener('change',renderHistory);$('historyType').addEventListener('change',renderHistory);
+function addTransaction(t){data.transactions.push(t);save();render();}
+$('addIncome').addEventListener('click',()=>{
+ const amount=Number($('incomeAmount').value),date=$('incomeDate').value||today();
+ if(!Number.isFinite(amount)||amount<=0)return alert('Entre un montant de revenu valide.');
+ const sum=cats().reduce((s,c)=>s+c.rate,0);
+ if(Math.abs(sum-100)>0.0001)return alert('Le barème doit totaliser exactement 100 % avant de répartir le revenu.');
+ const allocations={};let assigned=0;
+ cats().forEach((c,i)=>{let a=i===cats().length-1?amount-assigned:Math.round(amount*c.rate/100);allocations[c.name]=a;assigned+=a;});
+ addTransaction({id:crypto.randomUUID(),type:'revenu',date,description:$('incomeNote').value.trim()||'Revenu',amount,allocations});
+ $('incomeAmount').value='';$('incomeNote').value='';alert('Revenu enregistré et réparti dans les 7 catégories.');
+});
+async function classifyWithPedahp(description){
+ const connection=await pedahpIA.prepare();
+ const choices=cats().map(c=>({category:c.name,subcategories:c.subs}));
+ const prompt=`Tu es un assistant expert en classement de dépenses personnelles. Comprends le sens réel de ce qui a été payé, puis choisis la catégorie et la sous-catégorie les plus adaptées dans la liste autorisée. N'invente aucune catégorie ni sous-catégorie. Si la description est ambiguë, indique confidence="low".\nCatégories autorisées : ${JSON.stringify(choices)}\nDescription : ${JSON.stringify(description)}\nRéponds exclusivement en JSON valide sous cette forme : {"category":"nom exact","subcategory":"sous-catégorie exacte","confidence":"high|medium|low","reason":"explication courte"}.`;
+ const raw=await connection.ask(prompt);
+ const cleaned=raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+ let result;
+ try{result=JSON.parse(cleaned);}catch(e){const match=cleaned.match(/\{[\s\S]*\}/);if(!match)throw new Error('La réponse IA ne contient pas de JSON exploitable.');result=JSON.parse(match[0]);}
+ const category=cats().find(c=>c.name===result.category);
+ if(!category)throw new Error('L’IA a proposé une catégorie inconnue.');
+ if(!category.subs.includes(result.subcategory))throw new Error('L’IA a proposé une sous-catégorie inconnue pour cette catégorie.');
+ return {category:category.name,subcategory:result.subcategory,confidence:result.confidence||'low',reason:result.reason||'Classification proposée par le module IA Pedahp.',label:connection.label};
+}
+$('classifyExpense').addEventListener('click',async()=>{
+ const amount=Number($('expenseAmount').value),description=$('expenseDescription').value.trim(),date=$('expenseDate').value||today();
+ if(!Number.isFinite(amount)||amount<=0)return alert('Entre un montant de dépense valide.');
+ if(!description)return alert('Décris la dépense pour permettre son identification.');
+ const button=$('classifyExpense');button.disabled=true;button.textContent='Analyse IA en cours…';
+ try{
+  const guess=await classifyWithPedahp(description);
+  pendingExpense={amount,description,date};
+  $('dialogDescription').textContent=`${description} — ${fmt(amount)}`;
+  fillSelect($('confirmCategory'),cats().map(c=>c.name),guess.category);
+  updateSubSelect(guess.subcategory);
+  $('classificationExplanation').textContent=`${guess.reason} Confiance : ${guess.confidence}. Modèle : ${guess.label}. Vérifie ou corrige avant la déduction.`;
+  $('availableBalance').textContent='Solde disponible dans cette enveloppe : '+fmt(balance(monthOf(date),guess.category));
+  $('expenseDialog').showModal();
+ }catch(e){alert('Impossible de classifier avec l’IA : '+(e?.message||'erreur inconnue')+' Configure d’abord la connexion dans Catégories & barème → Connexion IA · module Pedahp.');}
+ finally{button.disabled=false;button.textContent='Identifier la dépense';}
+});
+// Assistant conversationnel : une proposition n'est débitée qu'après un « OK » explicite.
+const budgetChatHistory=[];
+let chatPendingExpense=null;
+function addChatMessage(role,message){const el=document.createElement('div');el.className='chat-msg '+role;el.textContent=message;$('budgetChatLog').appendChild(el);$('budgetChatLog').scrollTop=$('budgetChatLog').scrollHeight;}
+function clearChatProposal(){chatPendingExpense=null;$('chatPending').classList.add('hidden');$('chatPending').textContent='';}
+$('cancelChatExpense').addEventListener('click',()=>{if(chatPendingExpense){clearChatProposal();addChatMessage('ai','D’accord, la proposition est annulée. Aucune somme n’a été déduite.');}});
+$('sendBudgetChat').addEventListener('click',async()=>{
+ const message=$('budgetChatInput').value.trim();if(!message)return;
+ addChatMessage('user',message);$('budgetChatInput').value='';
+ if(chatPendingExpense && /^(ok|okay|d'accord|d accord|oui|confirme|confirmer|vas-y|vas y|valide)\b/i.test(message)){
+  const t=chatPendingExpense;const available=balance(monthOf(t.date),t.category);
+  if(t.amount>available&&!confirm(`Cette dépense dépasse l'enveloppe « ${t.category} » de ${fmt(available)}. Le solde deviendra négatif. Confirmer quand même ?`)){addChatMessage('ai','Dépense non enregistrée. Tu peux me proposer un autre montant.');clearChatProposal();return;}
+  addTransaction({id:crypto.randomUUID(),type:'depense',date:t.date,description:t.description,amount:t.amount,category:t.category,subcategory:t.subcategory});
+  clearChatProposal();addChatMessage('ai',`C’est enregistré : ${fmt(t.amount)} pour ${t.description}, dans « ${t.category} » → « ${t.subcategory} ». Le montant a été déduit de l’enveloppe.`);return;
+ }
+ if(chatPendingExpense && /^(non|annule|annuler|pas maintenant|stop)\b/i.test(message)){clearChatProposal();addChatMessage('ai','D’accord, proposition annulée. Aucune déduction effectuée.');return;}
+ const button=$('sendBudgetChat');button.disabled=true;button.textContent='L’IA réfléchit…';
+ try{
+  const connection=await pedahpIA.prepare();
+  const month=monthOf(today());
+  const context={month,categories:cats().map(c=>({name:c.name,subcategories:c.subs,monthlyAllocated:allocation(month,c.name),spent:spent(month,c.name),available:balance(month,c.name)})),
+   recentTransactions:data.transactions.slice(-12).map(t=>({type:t.type,date:t.date,description:t.description,amount:t.amount,category:t.category,subcategory:t.subcategory}))};
+  const prompt=`Tu es un assistant de budget personnel francophone, chaleureux et prudent. Discute naturellement, donne des conseils utiles et pose une question si une information manque. Contexte budgétaire : ${JSON.stringify(context)}. Historique récent de conversation : ${JSON.stringify(budgetChatHistory.slice(-10))}. Nouveau message : ${JSON.stringify(message)}.
+Si l’utilisateur décrit une dépense déjà faite ou veut enregistrer une dépense, propose-la seulement si tu connais un montant positif, une description, et peux choisir une catégorie et une sous-catégorie exactes dans la liste. Si montant ou détail manque, demande-le sans proposer d’enregistrement. Si l’utilisateur parle d’un achat futur, conseille-le d’abord et ne suppose pas qu’il a payé. Ne confirme jamais qu’une dépense est enregistrée : seul l’utilisateur peut confirmer par un message « OK » après ta proposition.
+Réponds exclusivement en JSON valide. Pour une simple réponse : {"type":"reply","message":"réponse en français","expense":null}. Pour une proposition de dépense : {"type":"expense_proposal","message":"présente clairement la proposition","expense":{"amount":nombre,"date":"YYYY-MM-DD","description":"texte","category":"catégorie exacte","subcategory":"sous-catégorie exacte"}}. N’invente pas de catégorie ni de sous-catégorie. Date par défaut : ${today()}.`;
+  const raw=await connection.ask(prompt),clean=raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();let result;try{result=JSON.parse(clean)}catch(e){const m=clean.match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse IA non exploitable.');result=JSON.parse(m[0]);}
+  const answer=String(result.message||'Je n’ai pas compris. Peux-tu préciser ?');budgetChatHistory.push({user:message,assistant:answer});addChatMessage('ai',answer);
+  if(result.type==='expense_proposal'&&result.expense){const x=result.expense,cat=cats().find(c=>c.name===x.category);if(!cat||!cat.subs.includes(x.subcategory)||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)throw new Error('La proposition IA contient une catégorie, sous-catégorie ou montant invalide.');
+   chatPendingExpense={amount:Number(x.amount),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:today(),description:String(x.description||message),category:cat.name,subcategory:x.subcategory};
+   $('chatPending').textContent=`À confirmer : ${fmt(chatPendingExpense.amount)} — ${chatPendingExpense.description} — ${cat.name} / ${x.subcategory}. Réponds « OK » pour déduire cette somme, ou « non » pour annuler.`;$('chatPending').classList.remove('hidden');
+  }
+ }catch(e){addChatMessage('ai','Je n’ai pas pu répondre : '+(e.message||e)+' Vérifie la connexion IA dans Catégories & barème.');}
+ finally{button.disabled=false;button.textContent='Envoyer à l’IA';}
+});
+$('budgetChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('sendBudgetChat').click();}});
+
+function updateSubSelect(selected){const c=cats().find(c=>c.name===$('confirmCategory').value)||cats()[0];fillSelect($('confirmSubcategory'),c.subs,selected&&c.subs.includes(selected)?selected:c.subs[0]);}
+$('confirmCategory').addEventListener('change',()=>updateSubSelect());
+$('cancelExpense').addEventListener('click',()=>$('expenseDialog').close());
+$('confirmExpense').addEventListener('click',()=>{
+ if(!pendingExpense)return;
+ const category=$('confirmCategory').value,subcategory=$('confirmSubcategory').value;
+ const m=monthOf(pendingExpense.date),available=balance(m,category);
+ if(pendingExpense.amount>available&&!confirm(`Attention : cette dépense dépasse l'enveloppe de ${fmt(available)}. Le solde deviendra négatif. Continuer ?`))return;
+ addTransaction({id:crypto.randomUUID(),type:'depense',date:pendingExpense.date,description:pendingExpense.description,amount:pendingExpense.amount,category,subcategory});
+ $('expenseDialog').close();$('expenseAmount').value='';$('expenseDescription').value='';pendingExpense=null;
+});
+function renderStats(){
+ const m=monthOf(today()),t=totals(m),allocated=cats().reduce((s,c)=>s+allocation(m,c.name),0);
+ $('summaryStats').innerHTML=[
+  ['Revenus du mois',fmt(t.income)],['Dépenses du mois',fmt(t.spent)],['Total attribué aux enveloppes',fmt(allocated)]
+ ].map(([a,b])=>`<div class="stat"><span>${a}</span><strong class="money">${b}</strong></div>`).join('');
+ const rows=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ $('recentRows').innerHTML=rows.length?rows.map(t=>`<tr><td>${escapeHtml(t.date)}</td><td>${t.type==='revenu'?'Revenu':'Dépense'}</td><td>${escapeHtml(t.description)}</td><td>${escapeHtml(t.type==='revenu'?'Toutes catégories':t.category)}</td><td class="money ${t.type==='revenu'?'positive':'negative'}">${t.type==='revenu'?'+':'−'}${fmt(t.amount)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Aucune opération pour le moment.</td></tr>';
+}
+function renderBudget(){
+ const m=$('budgetMonth').value||monthOf(today()),t=totals(m),allocated=cats().reduce((s,c)=>s+allocation(m,c.name),0),remaining=cats().reduce((s,c)=>s+balance(m,c.name),0);
+ $('monthStats').innerHTML=[['Revenus',fmt(t.income)],['Dépenses',fmt(t.spent)],['Solde des enveloppes',fmt(remaining)]].map(([a,b])=>`<div class="stat"><span>${a}</span><strong class="money">${b}</strong></div>`).join('');
+ $('categoryBudgets').innerHTML=cats().map(c=>{
+  const a=allocation(m,c.name),s=spent(m,c.name),b=a-s,p=a?Math.min(100,Math.max(0,s/a*100)):0;
+  return `<div class="category-card"><div class="category-head"><div><strong>${escapeHtml(c.name)}</strong><small>${c.rate}% du revenu • ${escapeHtml(c.subs.join(' · '))}</small></div><span class="badge">${a?Math.round(p)+' % utilisé':'Pas encore alimenté'}</span></div><div class="bar" style="margin:10px 0"><i style="width:${p}%"></i></div><div class="grid3"><div><label>Attribué</label><strong class="money">${fmt(a)}</strong></div><div><label>Dépensé</label><strong class="money">${fmt(s)}</strong></div><div><label>Disponible</label><strong class="money ${b<0?'negative':'positive'}">${fmt(b)}</strong></div></div></div>`;
+ }).join('');
+}
+function renderHistory(){
+ const m=$('historyMonth').value,type=$('historyType').value;
+ const rows=[...data.transactions].filter(t=>(!m||monthOf(t.date)===m)&&(type==='all'||t.type===type)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('historyRows').innerHTML=rows.length?rows.map(t=>`<tr><td>${escapeHtml(t.date)}</td><td>${t.type==='revenu'?'Revenu':'Dépense'}</td><td>${escapeHtml(t.description)}</td><td>${escapeHtml(t.category||'—')}</td><td>${escapeHtml(t.subcategory||'—')}</td><td class="money ${t.type==='revenu'?'positive':'negative'}">${t.type==='revenu'?'+':'−'}${fmt(t.amount)}</td><td><button class="btn small danger" data-delete="${t.id}">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Aucune opération pour ce filtre.</td></tr>';
+ $('historyRows').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Supprimer cette opération ? Le budget sera recalculé.')){data.transactions=data.transactions.filter(t=>t.id!==b.dataset.delete);save();render();}}));
+}
+function renderRates(){
+ $('ratesRows').innerHTML=cats().map((c,i)=>`<tr><td>${escapeHtml(c.name)}</td><td><input aria-label="Pourcentage ${escapeHtml(c.name)}" class="rateInput" data-index="${i}" type="number" min="0" max="100" step="0.1" value="${c.rate}" style="max-width:110px;text-align:right"></td></tr>`).join('');
+ document.querySelectorAll('.rateInput').forEach(i=>i.addEventListener('input',checkRateTotal));checkRateTotal();
+}
+function checkRateTotal(){const total=[...document.querySelectorAll('.rateInput')].reduce((s,i)=>s+(Number(i.value)||0),0);$('ratesTotal').textContent=total.toFixed(1)+' %';$('ratesMessage').textContent=Math.abs(total-100)<0.0001?'Le barème totalise 100 %.':'Le total doit être égal à 100 %. Total actuel : '+total.toFixed(1)+' %.';$('ratesMessage').className='notice '+(Math.abs(total-100)<0.0001?'success':'warning');}
+$('saveRates').addEventListener('click',()=>{const inputs=[...document.querySelectorAll('.rateInput')],total=inputs.reduce((s,i)=>s+Number(i.value),0);if(inputs.some(i=>i.value===''||Number(i.value)<0)||Math.abs(total-100)>0.0001)return alert('Impossible d’enregistrer : le total doit être exactement 100 %.');inputs.forEach(i=>cats()[Number(i.dataset.index)].rate=Number(i.value));save();render();alert('Barème enregistré. Il s’appliquera aux prochains revenus.');});
+$('resetRates').addEventListener('click',()=>{if(confirm('Rétablir les pourcentages initiaux ?')){cats().forEach((c,i)=>c.rate=defaultCategories[i].rate);save();render();}});
+function renderSubSettings(){
+ $('subcategorySettings').innerHTML=cats().map(c=>`<div class="category-card"><strong>${escapeHtml(c.name)}</strong><p class="muted" style="margin:6px 0">${c.subs.map(escapeHtml).join(' · ')||'Aucune sous-catégorie'}</p></div>`).join('');
+
+}
+$('addSubcategory').addEventListener('click',async()=>{
+ const name=$('newSubName').value.trim();if(!name)return alert('Saisis le nom de la sous-catégorie.');
+ if(cats().some(c=>c.subs.some(x=>x.toLowerCase()===name.toLowerCase())))return alert('Cette sous-catégorie existe déjà.');
+ const button=$('addSubcategory'),status=$('subcategoryAiStatus');button.disabled=true;status.textContent='L’IA cherche la catégorie la plus adaptée…';
+ try{
+  const connection=await pedahpIA.prepare();
+  const prompt=`Tu organises un budget personnel. Choisis la catégorie la plus adaptée pour cette nouvelle sous-catégorie. Catégories autorisées et sous-catégories existantes : ${JSON.stringify(cats().map(c=>({category:c.name,subcategories:c.subs})))}. Nouvelle sous-catégorie : ${JSON.stringify(name)}. Réponds uniquement en JSON : {"category":"nom exact d’une catégorie autorisée","reason":"raison brève"}. N’invente aucune catégorie.`;
+  const raw=await connection.ask(prompt),clean=raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();let result;try{result=JSON.parse(clean)}catch(e){const m=clean.match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse IA illisible.');result=JSON.parse(m[0]);}
+  const category=cats().find(c=>c.name===result.category);if(!category)throw new Error('L’IA a retourné une catégorie inconnue.');
+  category.subs.push(name);$('newSubName').value='';save();render();status.textContent=`« ${name} » a été ajouté à « ${category.name} ». ${result.reason||''}`;
+ }catch(e){status.textContent='Ajout impossible : '+(e.message||e);alert('L’IA ne peut pas classer cette sous-catégorie. Vérifie la connexion IA.');}
+ finally{button.disabled=false;}
+});
+$('exportCsv').addEventListener('click',()=>{
+ const rows=[['Date','Type','Description','Catégorie','Sous-catégorie','Montant'],...data.transactions.map(t=>[t.date,t.type,t.description,t.category||'',t.subcategory||'',t.amount])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='historique-budget.csv';a.click();URL.revokeObjectURL(url);
+});
+$('clearData').addEventListener('click',()=>{if(confirm('Attention : cette action efface tous les revenus, dépenses et réglages enregistrés sur cet appareil. Continuer ?')){localStorage.removeItem(KEY);data={categories:structuredClone(defaultCategories),transactions:[]};save();render();alert('Les données locales ont été réinitialisées.');}});
+function render(){renderStats();renderBudget();renderHistory();renderRates();renderSubSettings();}
+
+/* Module de connexion IA Pedahp repris tel quel depuis l’application source. */
+const pedahpIA=(()=>{
+const OR='https://openrouter.ai/api/v1';
+const DIRECT=[
+ {id:'openrouter',name:'OpenRouter',base:OR,portal:'https://openrouter.ai/keys'},
+ {id:'groq',name:'Groq',base:'https://api.groq.com/openai/v1',portal:'https://console.groq.com/keys',free:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b']},
+ {id:'google',name:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',portal:'https://aistudio.google.com/apikey',free:['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite']},
+ {id:'deepseek',name:'DeepSeek',base:'https://api.deepseek.com',portal:'https://platform.deepseek.com/api_keys'},
+ {id:'minimax',name:'MiniMax',base:'https://api.minimax.io/v1',portal:'https://platform.minimax.io/'},
+
+ {id:'ovhcloud',name:'OVHcloud AI Endpoints',base:'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',portal:'https://www.ovhcloud.com/en/public-cloud/ai-endpoints/',offer:'Gratuit en accès anonyme sur les modèles proposés ; débit limité.',anon:true,presets:['gpt-oss-120b','gpt-oss-20b','Meta-Llama-3_3-70B-Instruct'],free:['gpt-oss-120b','gpt-oss-20b','Meta-Llama-3_3-70B-Instruct'],staticModels:true},
+ {id:'cerebras',name:'Cerebras',base:'https://api.cerebras.ai/v1',portal:'https://cloud.cerebras.ai/',offer:'Accès d’évaluation selon le compte : vérifiez le quota ou le crédit promotionnel avant usage.',free:['gpt-oss-120b']},
+ {id:'cloudflare',name:'Cloudflare Workers AI',base:'https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1',portal:'https://developers.cloudflare.com/workers-ai/platform/pricing/',offer:'Quota quotidien du plan gratuit. Un identifiant de compte et un jeton Workers AI sont nécessaires.',free:['@cf/meta/llama-3.1-8b-instruct','@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/mistralai/mistral-small-3.1-24b-instruct'],staticModels:true},
+ {id:'cohere',name:'Cohere',base:'https://api.cohere.ai/compatibility/v1',portal:'https://docs.cohere.com/docs/rate-limits',offer:'Clé d’évaluation gratuite avec quota ; non destinée à la production.',free:['command-a-03-2025','command-r7b-12-2024'],staticModels:true},
+ {id:'nvidia',name:'NVIDIA NIM',base:'https://integrate.api.nvidia.com/v1',portal:'https://build.nvidia.com/explore/discover',offer:'Accès développeur limité pour le prototypage et les tests.',free:['nvidia/nemotron-3-ultra-550b-a55b']},
+ {id:'aionlabs',name:'Aion Labs',base:'https://api.aionlabs.ai/v1',portal:'https://aionlabs.ai/',offer:'Palier gratuit avec quota ; vérification de carte possible.',free:['aion-labs/aion-2.0','aion-labs/aion-3.0-mini']},
+ {id:'axforge',name:'AxForge',base:'https://api.axforge.ai/v1',portal:'https://axforge.ai/',offer:'Quota gratuit ; vérification de carte possible.',free:['qwen3.8-27b','qwen3.8-flash-next','glm-5.3-flash']},
+ {id:'zhipu',name:'Zhipu AI · BigModel',base:'https://open.bigmodel.cn/api/paas/v4',portal:'https://open.bigmodel.cn/',offer:'Modèle Flash gratuit sur la plateforme BigModel, sous réserve d’éligibilité.',free:['glm-4.7-flash'],staticModels:true},
+ {id:'gonka',name:'Gonka Broker',base:'https://proxy.gonkabroker.com/v1',portal:'https://gonkabroker.com/',offer:'Quota gratuit soumis à vérification du compte et au catalogue actif.',free:['MiniMaxAI/MiniMax-M2.7','deepseek-ai/DeepSeek-V4-Flash-0731','zai-org/GLM-5.3-Flash']},
+ {id:'inpherio',name:'Inpherio',base:'https://inpherio.co.uk/v1',portal:'https://inpherio.co.uk/',offer:'Modèles gratuits à quotas partagés après vérification du compte ; sorties courtes sur certains modèles.',free:['qwen3.5:2b','qwen3.5:0.8b','granite3.3:2b']},
+ {id:'modelscope',name:'ModelScope',base:'https://api-inference.modelscope.cn/v1',portal:'https://modelscope.cn/',offer:'Quota gratuit sur les modèles éligibles ; compte et vérification obligatoires.',free:['Qwen/Qwen3.5-35B-A3B','Qwen/Qwen3.5-27B']},
+ {id:'runcrate',name:'Runcrate',base:'https://api.runcrate.ai/v1',portal:'https://runcrate.ai/',offer:'Quota hebdomadaire gratuit sous conditions, notamment selon le compte GitHub utilisé.',free:['deepseek-ai/DeepSeek-V4.1-Flash','zai-org/GLM-5.3-Flash','openai/gpt-oss-120b']},
+ {id:'siliconflow',name:'SiliconFlow · Chine',base:'https://api.siliconflow.cn/v1',portal:'https://siliconflow.cn/',offer:'Certains modèles seulement sont gratuits ; vérification d’identité possible. Le catalogue peut inclure des modèles spécialisés en traduction.',free:['tencent/Hunyuan-MT-7B']},
+ {id:'vercel',name:'Vercel AI Gateway',base:'https://ai-gateway.vercel.sh/v1',portal:'https://vercel.com/docs/ai-gateway/pricing',offer:'Crédit mensuel du plan gratuit sur une sélection de modèles ; il ne s’applique plus après passage au plan payant.',free:['recursive/flint-v1.1']},
+ {id:'kilo',name:'Kilo AI Gateway',base:'https://ai-gateway.kilo.ai/api/v1',portal:'https://kilo.ai/docs/gateway',offer:'Accès anonyme aux modèles gratuits proposés ; quota par adresse IP.',anon:true,staticModels:true,free:['nvidia/nemotron-3.5-lightning:free','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free']},
+ {id:'sambanova',name:'SambaNova Cloud',base:'https://api.sambanova.ai/v1',portal:'https://cloud.sambanova.ai/plans/pricing',offer:'Crédit d’essai selon éligibilité ; ne vaut pas offre gratuite permanente.',presets:['Meta-Llama-3.3-70B-Instruct']},
+ {id:'scaleway',name:'Scaleway Generative APIs',base:'https://api.scaleway.ai/v1',portal:'https://www.scaleway.com/en/pricing/model-as-a-service/',offer:'Crédit de découverte limité ; l’usage peut être facturé ensuite.',presets:['gpt-oss-120b']},
+ {id:'fireworks',name:'Fireworks AI',base:'https://api.fireworks.ai/inference/v1',portal:'https://fireworks.ai/pricing',offer:'Crédit d’essai éventuel ; vérifiez votre solde et les tarifs.',presets:['accounts/fireworks/models/gpt-oss-120b']},
+ {id:'mistral',name:'Mistral AI',base:'https://api.mistral.ai/v1',portal:'https://docs.mistral.ai/deployment/laplateforme/tier',offer:'API avec offre compatible ou crédits ; pas incluse dans le plan Free général.',presets:['mistral-small-latest']},
+ {id:'huggingface',name:'Hugging Face Inference Providers',base:'https://router.huggingface.co/v1',portal:'https://huggingface.co/docs/inference-providers/en/pricing',offer:'Crédits ou abonnement compatible requis ; pas de quota API inclus dans le compte Free.'},
+ {id:'github',name:'GitHub Models (service arrêté)',retired:true,portal:'https://docs.github.com/github-models'}
+];
+const OR_SNAPSHOT=[{"slug":"ai21","name":"AI21"},{"slug":"aion-labs","name":"AionLabs"},{"slug":"akashml","name":"AkashML"},{"slug":"alibaba","name":"Alibaba"},{"slug":"amazon-bedrock","name":"Amazon Bedrock"},{"slug":"amazon-nova","name":"Amazon Nova"},{"slug":"ambient","name":"Ambient"},{"slug":"antdigital","name":"Ant Digital"},{"slug":"anthropic","name":"Anthropic"},{"slug":"arcee-ai","name":"Arcee AI"},{"slug":"assemblyai","name":"AssemblyAI"},{"slug":"atlas-cloud","name":"AtlasCloud"},{"slug":"avian","name":"Avian"},{"slug":"azure","name":"Azure"},{"slug":"baidu","name":"Baidu"},{"slug":"baseten","name":"BaseTen"},{"slug":"black-forest-labs","name":"Black Forest Labs"},{"slug":"celeris","name":"Celeris"},{"slug":"cerebras","name":"Cerebras"},{"slug":"chutes","name":"Chutes"},{"slug":"cirrascale","name":"Cirrascale"},{"slug":"clarifai","name":"Clarifai"},{"slug":"claude-on-aws","name":"Claude Platform on AWS"},{"slug":"cloudflare","name":"Cloudflare"},{"slug":"cohere","name":"Cohere"},{"slug":"coreweave","name":"CoreWeave"},{"slug":"cosine","name":"Cosine"},{"slug":"crucible","name":"Crucible"},{"slug":"crusoe","name":"Crusoe"},{"slug":"darkbloom","name":"Darkbloom"},{"slug":"databricks","name":"Databricks"},{"slug":"decart","name":"Decart"},{"slug":"deepgram","name":"Deepgram"},{"slug":"deepinfra","name":"DeepInfra"},{"slug":"deepseek","name":"DeepSeek"},{"slug":"dekallm","name":"DekaLLM"},{"slug":"digitalocean","name":"DigitalOcean"},{"slug":"doubleword","name":"Doubleword"},{"slug":"elevenlabs","name":"ElevenLabs"},{"slug":"fake-provider","name":"FakeProvider"},{"slug":"featherless","name":"Featherless"},{"slug":"fireworks","name":"Fireworks"},{"slug":"fish-audio","name":"Fish Audio"},{"slug":"friendli","name":"Friendli"},{"slug":"gmicloud","name":"GMICloud"},{"slug":"google-vertex","name":"Google"},{"slug":"google-ai-studio","name":"Google AI Studio"},{"slug":"groq","name":"Groq"},{"slug":"heygen","name":"HeyGen"},{"slug":"inception","name":"Inception"},{"slug":"inceptron","name":"Inceptron"},{"slug":"inferact-vllm","name":"Inferact vLLM"},{"slug":"inference-net","name":"InferenceNet"},{"slug":"infermatic","name":"Infermatic"},{"slug":"inflection","name":"Inflection"},{"slug":"io-net","name":"Io Net"},{"slug":"ionstream","name":"Ionstream"},{"slug":"krea","name":"Krea"},{"slug":"kt","name":"KT"},{"slug":"langchain","name":"LangChain"},{"slug":"liquid","name":"Liquid"},{"slug":"makora","name":"Makora"},{"slug":"mancer","name":"Mancer 2"},{"slug":"mara","name":"Mara"},{"slug":"meta","name":"Meta"},{"slug":"minimax","name":"Minimax"},{"slug":"mistral","name":"Mistral"},{"slug":"modal","name":"Modal"},{"slug":"modelrun","name":"ModelRun"},{"slug":"modular","name":"Modular"},{"slug":"moonshotai","name":"Moonshot AI"},{"slug":"morph","name":"Morph"},{"slug":"near-ai","name":"Near AI"},{"slug":"nebius","name":"Nebius"},{"slug":"nex-agi","name":"Nex AGI"},{"slug":"nextbit","name":"NextBit"},{"slug":"novita","name":"Novita"},{"slug":"nvidia","name":"Nvidia"},{"slug":"ollama","name":"Ollama"},{"slug":"openai","name":"OpenAI"},{"slug":"open-inference","name":"OpenInference"},{"slug":"parallel","name":"Parallel"},{"slug":"parasail","name":"Parasail"},{"slug":"pareto-inference","name":"Pareto Inference"},{"slug":"pareto-alpha","name":"ParetoAlpha"},{"slug":"particle-ai","name":"Particle AI"},{"slug":"pearl-research","name":"Pearl Research"},{"slug":"perceptron","name":"Perceptron"},{"slug":"perplexity","name":"Perplexity"},{"slug":"phala","name":"Phala"},{"slug":"poolside","name":"Poolside"},{"slug":"primalabs","name":"PrimaLabs"},{"slug":"primeintellect","name":"PrimeIntellect"},{"slug":"quiver","name":"Quiver"},{"slug":"recraft","name":"Recraft"},{"slug":"recursive","name":"Recursive"},{"slug":"reka","name":"Reka"},{"slug":"relace","name":"Relace"},{"slug":"respan","name":"Respan"},{"slug":"river","name":"River"},{"slug":"runway","name":"Runway"},{"slug":"sail-research","name":"Sail Research"},{"slug":"sakana","name":"Sakana AI"},{"slug":"sambanova","name":"SambaNova"},{"slug":"scaledown","name":"ScaleDown"},{"slug":"seed","name":"Seed"},{"slug":"siliconflow","name":"SiliconFlow"},{"slug":"sourceful","name":"Sourceful"},{"slug":"speechify","name":"Speechify"},{"slug":"stealth","name":"Stealth"},{"slug":"stepfun","name":"StepFun"},{"slug":"streamlake","name":"StreamLake"},{"slug":"switchpoint","name":"Switchpoint"},{"slug":"tencent","name":"Tencent"},{"slug":"tenstorrent","name":"Tenstorrent"},{"slug":"thinkingmachines","name":"Thinking Machines"},{"slug":"together","name":"Together"},{"slug":"typesafe","name":"TypeSafe"},{"slug":"unbiased","name":"Unbiased"},{"slug":"upstage","name":"Upstage"},{"slug":"venice","name":"Venice"},{"slug":"voyageai","name":"VoyageAI by MongoDB"},{"slug":"wafer","name":"Wafer"},{"slug":"xai","name":"xAI"},{"slug":"xiaomi","name":"Xiaomi"},{"slug":"z-ai","name":"Z.AI"}];
+const routedProviders=rows=>rows.filter(p=>typeof p?.slug==='string'&&/^[a-z0-9][a-z0-9-]*$/.test(p.slug)&&typeof p.name==='string').map(p=>({...DIRECT[0],id:'or:'+p.slug,name:p.name,routed:p.slug}));
+const validCF=value=>typeof value==='string'&&/^[0-9a-f]{32}$/i.test(value);
+const usesOR=p=>p?.id==='openrouter'||!!p?.routed;
+const owner=p=>usesOR(p)?'openrouter':p?.id;
+const keyFor=p=>iaKeys.get(credentialOwner(p));
+const accessFor=p=>!!p&&!p.retired&&(p.anon||!!keyFor(p));
+const planNeeded=p=>!!p?.free&&!p.anon;
+const freeAllowed=(p,id)=>!!p.free?.includes(id.replace(/^models\//,''));
+class IAError extends Error{
+ constructor(message,{status=0,fallback=false}={}){super(message);this.name='IAError';this.status=status;this.fallback=fallback;}
+}
+function vendorFailure(status,json){
+ const raw=json?.error, payload=raw&&typeof raw==='object'?raw:{};
+ const codes=[payload.code,payload.type,payload.status,json?.base_resp?.status_code].filter(x=>typeof x==='string'||typeof x==='number');
+ const statuses=[status,...codes.map(Number)];
+ const label=[...codes,payload.message,typeof raw==='string'?raw:'',json?.base_resp?.status_msg].filter(x=>typeof x==='string').map(x=>x.slice(0,600)).join(' ');
+ const denied=[401,403,404,413,422,451].includes(status)||statuses.some(x=>[401,403,404,413,422,451,1004].includes(x));
+ if(!denied){
+  if(statuses.some(x=>[402,1008,1026].includes(x)))return new IAError('Crédits ou budget du fournisseur épuisés, ou facturation requise.',{status,fallback:true});
+  if(statuses.some(x=>[429,1002,1039].includes(x))||/insufficient[_ -]?quota|resource[_ -]?exhausted|rate[_ -]?limit|quota[_ -]?(exceeded|exhausted)|too many requests/i.test(label))return new IAError('Quota ou limite de débit du fournisseur atteint.',{status,fallback:true});
+  if(statuses.some(x=>[503,529].includes(x))||/overloaded_error|capacity[_ -]?exceeded/i.test(label))return new IAError('Le fournisseur est temporairement saturé.',{status,fallback:true});
+ }
+ const errors={400:'Requête ou modèle refusé. Vérifiez les paramètres et la taille de la source.',401:'Clé API invalide ou expirée. Ressaisissez une clé valide.',403:'Accès refusé. Vérifiez les droits, le compte et la région.',404:'Modèle ou adresse API introuvable. Actualisez le catalogue.',408:'La requête a expiré chez le fournisseur.',413:'Source trop volumineuse pour ce fournisseur.',422:'Requête non valide pour ce modèle.',451:'Service indisponible pour votre région.',500:'Erreur interne du fournisseur. Réessayez plus tard.',502:'Passerelle du fournisseur indisponible. Réessayez plus tard.',504:'La passerelle du fournisseur n’a pas répondu à temps.'};
+ const code=[status,...statuses].find(x=>errors[x]);
+ return new IAError((errors[code]||'Le fournisseur n’a pas accepté la requête. Vérifiez le modèle et les paramètres.')+(status>=400?' (HTTP '+status+')':''),{status:code||status,fallback:[401,403,404,408,500,502,504].includes(code||status)});
+}
+async function vendorJSON(base,path,{key,body,timeout=25000}={}){
+ const headers={Accept:'application/json'};if(key)headers.Authorization='Bearer '+key;if(body)headers['Content-Type']='application/json';
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),timeout);if(key)authRequests.add(controller);
+ try{
+  let r;
+  try{r=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});}
+  catch{throw new IAError(controller.signal.aborted?'Délai de réponse dépassé. Vérifiez le service avant de relancer.':'Connexion au fournisseur impossible. Vérifiez le réseau et si le service accepte les appels depuis votre navigateur (CORS).',{fallback:!lockedVault()});}
+  let j;
+  try{j=await r.json();}catch{
+   if(!r.ok)throw vendorFailure(r.status);
+   throw new IAError(controller.signal.aborted?'Délai dépassé pendant la lecture de la réponse.':'Réponse du fournisseur illisible : JSON attendu.');
+  }
+  if(!r.ok||j?.error||(j?.base_resp?.status_code&&Number(j.base_resp.status_code)!==0))throw vendorFailure(r.status,j);
+  if(!j||typeof j!=='object'||Array.isArray(j))throw new IAError('Format de réponse du fournisseur inattendu.');
+  return j;
+ }finally{clearTimeout(timer);authRequests.delete(controller);}
+}
+const zero=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number(v)===0;
+const zeroPrice=price=>!!price&&zero(price.prompt)&&zero(price.completion)&&['request','image','web_search','internal_reasoning','input_cache_read','input_cache_write','audio','audio_cache','discounted_request'].every(k=>price[k]==null||zero(price[k]));
+async function routerModels(){
+ if(!orCatalog)orCatalog=vendorJSON(OR,'/models').then(j=>{
+  if(!Array.isArray(j.data))throw new Error('Catalogue OpenRouter indisponible.');
+  return j.data.filter(m=>typeof m?.id==='string'&&m.architecture?.input_modalities?.includes('text')&&m.architecture?.output_modalities?.includes('text')&&!/toolcall|lyria|\/embedding/i.test(m.id)).map(m=>({id:m.id,name:typeof m.name==='string'?m.name:m.id,free:zeroPrice(m.pricing),vision:m.architecture.input_modalities.includes('image')}));
+ }).catch(e=>{orCatalog=null;throw e;});
+ return orCatalog;
+}
+function modelEndpoints(id){
+ if(!endpointCache.has(id)){
+  if(!/^[\w.~-]+\/[\w.~-]+(?::[\w.~-]+)?$/.test(id))return Promise.resolve([]);
+  const path='/models/'+id.split('/').map(x=>encodeURIComponent(x).replace(/%3A/g,':')).join('/')+'/endpoints';
+  const promise=vendorJSON(OR,path,{timeout:10000}).then(j=>Array.isArray(j.data?.endpoints)?j.data.endpoints:[]).catch(e=>{endpointCache.delete(id);if(e.status===404)return [];throw e;});
+  endpointCache.set(id,promise);
+ }
+ return endpointCache.get(id);
+}
+function hostEndpoints(p,entries){return entries.filter(e=>typeof e?.tag==='string'&&(e.tag===p.routed||e.tag.startsWith(p.routed+'/')));}
+async function directTextModels(p,key){
+ if(!key&&!p.anon)return [];
+ const presets=p.presets||p.free||[];
+ const map=ids=>[...new Set(ids)].map(id=>({id,name:id,free:freeAllowed(p,id),tier:!p.anon}));
+ if(p.staticModels)return map(presets);
+ try{
+  const j=await vendorJSON(providerBase(p),'/models',{key,timeout:6500});
+  if(!Array.isArray(j.data))throw new Error('Catalogue de modèles non disponible pour ce compte.');
+  const ids=j.data.filter(m=>typeof m?.id==='string'&&m.id&&m.active!==false&&!/whisper|orpheus|guard|embed|rerank|speech|audio|tts|transcri|imagen|veo|robot|moderation|image|music|video/i.test(m.id)&&(p.id!=='minimax'||/^minimax-m|^abab|^text-/i.test(m.id))).map(m=>m.id);
+  return map(ids.length?ids:presets);
+ }catch(e){if(!p.offer||!presets.length||[401,403].includes(e.status))throw e;return map(presets);}
+}
+async function callAI(config,prompt,test=false){
+ const p=iaProviders.find(p=>p.id===config.provider), key=keyFor(p);
+ if(!p||p.retired)throw new IAError('Ce fournisseur n’est plus disponible. Choisissez un modèle dans Paramètres → Connexion IA.');
+ if(!accessFor(p))throw new IAError(lockedVault()?'Déverrouillez le coffre dans Paramètres → Connexion IA.':'Clé manquante pour '+p.name+'. Ajoutez-la dans Paramètres → Connexion IA.',{fallback:!lockedVault(),status:401});
+ const body={model:config.model,messages:[{role:'user',content:prompt}],stream:false};
+ if(test)body.max_tokens=256;
+ if(usesOR(p)){
+  body.provider={allow_fallbacks:false};
+  if(p.routed){
+   const available=hostEndpoints(p,await modelEndpoints(config.model));
+   if(!available.length||(config.freeOnly&&!available.some(e=>zeroPrice(e.pricing))))throw new IAError('Ce modèle n’est plus confirmé chez cet hébergeur aux conditions choisies.',{fallback:true,status:404});
+   body.provider.only=[p.routed];
+  }else if(config.freeOnly&&!(await routerModels()).some(m=>m.id===config.model&&m.free))throw new IAError('Le tarif nul de ce modèle n’est pas confirmé.',{fallback:true,status:404});
+  if(config.freeOnly)body.provider.max_price={prompt:0,completion:0,request:0,image:0};
+ }else if(config.freeOnly&&(!freeAllowed(p,config.model)||(planNeeded(p)&&!iaFreePlans.has(p.id)))){
+  throw new IAError('Le mode gratuit n’est pas confirmé pour ce fournisseur ou ce modèle.',{fallback:true,status:403});
+ }
+ if(p.id==='deepseek'&&test){delete body.max_tokens;body.thinking={type:'disabled'};}
+ const j=await vendorJSON(providerBase(p),'/chat/completions',{key:p.anon?undefined:key,body,timeout:test?45000:145000});
+ const c=j?.choices?.[0]?.message?.content;
+ const text=typeof c==='string'?c:Array.isArray(c)?c.map(part=>typeof part?.text==='string'?part.text:'').join(''):'';
+ const output=text.replace(/^\s*<think>[\s\S]*?<\/think>\s*/i,'').trim();
+ const finish=j?.choices?.[0]?.finish_reason;
+ if(finish==='content_filter'||j?.choices?.[0]?.message?.refusal)throw new IAError('Le fournisseur a refusé le contenu. Vérifiez la demande et la source avant de relancer.');
+ if(finish==='length'&&!test)throw new IAError('Réponse tronquée par la limite du modèle. Réduisez la taille de la source ou choisissez un modèle adapté.');
+ if(!output)throw new IAError('Le modèle n’a renvoyé aucun texte exploitable. Essayez un modèle conversationnel.',{fallback:true});
+ return output;
+}
+function providerBase(p){
+ if(p.id!=='cloudflare')return p.base;
+ if(!validCF(cfAccount))throw new Error('Configurez votre identifiant de compte Cloudflare avant la connexion.');
+ return p.base.replace('{account}',cfAccount);
+}
+function credentialOwner(p){return p?.id==='cloudflare'?(cfAccount?'cloudflare:'+cfAccount:undefined):owner(p);}
+
+let iaProviders=[...DIRECT,...routedProviders(OR_SNAPSHOT)],cfAccount='',active=null,run=0;
+const IA_STORAGE_KEY='budget_ia_connection_v1';
+const lockedVault=()=>false, authRequests=new Set(), iaKeys=new Map(),iaFreePlans=new Set(),endpointCache=new Map();
+function persistIA(){try{localStorage.setItem(IA_STORAGE_KEY,JSON.stringify({active,cfAccount,keys:[...iaKeys.entries()],freePlans:[...iaFreePlans]}));return true;}catch(e){status('Impossible de mémoriser la connexion dans ce navigateur (stockage indisponible ou plein).');return false;}}
+function restoreIA(){try{const saved=JSON.parse(localStorage.getItem(IA_STORAGE_KEY)||'null');if(!saved||typeof saved!=='object')return; if(Array.isArray(saved.keys))for(const pair of saved.keys){if(Array.isArray(pair)&&typeof pair[0]==='string'&&typeof pair[1]==='string')iaKeys.set(pair[0],pair[1]);} if(Array.isArray(saved.freePlans))saved.freePlans.forEach(x=>typeof x==='string'&&iaFreePlans.add(x));if(typeof saved.cfAccount==='string'&&validCF(saved.cfAccount))cfAccount=saved.cfAccount;if(saved.active&&typeof saved.active.provider==='string'&&typeof saved.active.model==='string'&&iaProviders.some(p=>p.id===saved.active.provider&&!p.retired)){active={provider:saved.active.provider,model:saved.active.model,freeOnly:!!saved.active.freeOnly};}}catch(e){active=null;}}
+function forgetIA(){localStorage.removeItem(IA_STORAGE_KEY);iaKeys.clear();iaFreePlans.clear();active=null;cfAccount='';$('pa-key').value='';$('pa-cf').value='';status('Clé et connexion enregistrées effacées de cet appareil.');}
+let orCatalog=null;
+const status=x=>$('pa-status').textContent=x;
+const sel=$('pa-provider'), model=$('pa-model');
+for(const p of iaProviders.filter(p=>!p.retired))sel.add(new Option(p.name+(p.routed?' · via OpenRouter':''),p.id));
+function reset(){++run;model.replaceChildren();model.disabled=true;$('pa-save').disabled=true;$('pa-test').disabled=true;$('pa-list').disabled=false;$('pa-plan').checked=false;$('pa-plan-wrap').hidden=true;}
+function providerChanged(){reset();$('pa-key').value='';const p=iaProviders.find(x=>x.id===sel.value);$('pa-cf-wrap').hidden=p.id!=='cloudflare';$('pa-key-wrap').hidden=!!p.anon;status('');}
+sel.onchange=providerChanged;
+$('pa-key').oninput=reset;$('pa-cf').oninput=reset;$('pa-free').onchange=reset;
+$('pa-list').onclick=async()=>{
+ const stamp=++run,p=iaProviders.find(x=>x.id===sel.value),key=$('pa-key').value.trim(),free=$('pa-free').checked;
+ model.replaceChildren();model.disabled=true;$('pa-save').disabled=true;$('pa-test').disabled=true;$('pa-list').disabled=true;status('Chargement des modèles…');
+ try{
+  if(p.id==='cloudflare'){const account=$('pa-cf').value.trim();if(!validCF(account))throw new Error('Saisissez l’identifiant de compte Cloudflare.');if(active?.provider==='cloudflare'&&account.toLowerCase()!==cfAccount)active=null;cfAccount=account.toLowerCase();}
+  if(!p.anon&&!key&&!keyFor(p))throw new Error('Saisissez une clé API avant de charger les modèles.');
+  if(!usesOR(p)&&free&&!p.free)throw new Error('Aucun palier gratuit confirmé pour ce fournisseur.');
+  let list=usesOR(p)?await routerModels():await directTextModels(p,key||keyFor(p));
+  if(free&&!p.routed)list=list.filter(m=>m.free);
+  if(p.routed){const candidates=list.filter(m=>m.id!=='openrouter/free');list=[];for(let i=0;i<Math.min(candidates.length,48)&&stamp===run;i+=6){const found=await Promise.all(candidates.slice(i,i+6).map(async m=>{try{const e=hostEndpoints(p,await modelEndpoints(m.id));return e.length&&(!free||e.some(x=>zeroPrice(x.pricing)))?m:null;}catch{return null;}}));list.push(...found.filter(Boolean));}}
+  if(stamp!==run)return;
+  if(!list.length)throw new Error('Aucun modèle trouvé dans le catalogue vérifié.');
+  for(const m of [...list].sort((a,b)=>a.name.localeCompare(b.name,'fr'))) model.add(new Option(m.name+(m.vision?' · image et texte':p.id==='google'?' · capacité image à vérifier':' · texte'),m.id));
+  model.disabled=false;$('pa-save').disabled=false;$('pa-test').disabled=false;$('pa-plan-wrap').hidden=!(free&&planNeeded(p));status(`${list.length} modèle(s). Sélectionnez-en un.`);
+ }catch(e){if(stamp===run)status(e.message);}finally{if(stamp===run)$('pa-list').disabled=false;}
+};
+function selection(){
+ const p=iaProviders.find(x=>x.id===sel.value),key=$('pa-key').value.trim(),freeOnly=$('pa-free').checked;
+ if(model.disabled||!model.value)throw new Error('Chargez puis choisissez un modèle.');
+ if(freeOnly&&planNeeded(p)&&!$('pa-plan').checked)throw new Error('Confirmez le palier gratuit de la clé.');
+ if(key)iaKeys.set(credentialOwner(p),key);
+ if(freeOnly&&planNeeded(p))iaFreePlans.add(p.id);
+ $('pa-key').value='';
+ return {provider:p.id,model:model.value,freeOnly};
+}
+$('pa-form').onsubmit=e=>{e.preventDefault();try{active=selection();persistIA();status('Connexion appliquée et mémorisée sur cet appareil : '+active.model+'.');}catch(err){status(err.message);}};
+$('pa-test').onclick=async()=>{const button=$('pa-test');button.disabled=true;status('Test de connexion sans fiche…');try{const c=selection();active=c;persistIA();await callAI(c,'Réponds uniquement par OK.',true);status('Connexion réussie et mémorisée : '+c.model+'.');}catch(e){status(e.message);}finally{button.disabled=model.disabled;}};
+$('pa-forget').onclick=()=>{if(confirm('Effacer la clé API et la connexion mémorisées sur cet appareil ?'))forgetIA();};
+providerChanged();
+restoreIA();
+if(active){const p=iaProviders.find(x=>x.id===active.provider);sel.value=active.provider;providerChanged();if(p?.id==='cloudflare')$('pa-cf').value=cfAccount;$('pa-key').value=keyFor(p)||'';$('pa-free').checked=active.freeOnly;$('pa-model').add(new Option(active.model,active.model,true,true));$('pa-model').disabled=false;$('pa-save').disabled=false;$('pa-test').disabled=false;$('pa-plan-wrap').hidden=!(active.freeOnly&&planNeeded(p));$('pa-plan').checked=iaFreePlans.has(p.id);status('Connexion restaurée automatiquement : '+active.model+'.');}
+return {async prepare(){
+ if(!active)throw new Error('Appliquez d’abord une connexion dans « Connexion IA · module Pedahp ».');
+ const c={...active},p=iaProviders.find(x=>x.id===c.provider);
+ const vision=usesOR(p)?(await routerModels()).some(m=>m.id===c.model&&m.vision):p.id==='google'&&/^gemini-(?!.*(?:text|tts|audio|embedding))/i.test(c.model.replace(/^models\//,''));
+ return {vision,label:p.name+(p.routed?' via OpenRouter':'')+' · '+c.model,ask:prompt=>callAI(c,prompt)};
+}};
+})();
+render();
+})();
+</script>
+
+<script>
+(function(){
+ function initCollapsiblePanels(){
+  document.querySelectorAll('.view').forEach(function(view){
+   view.querySelectorAll(':scope > .panel').forEach(function(panel,index){
+    if(panel.dataset.collapsibleReady)return; panel.dataset.collapsibleReady='1';
+    var heading=panel.querySelector('h2'); var title=heading?heading.textContent.trim():'Section '+(index+1);
+    var content=document.createElement('div'); content.className='panel-collapse-content';
+    while(panel.firstChild)content.appendChild(panel.firstChild);
+    var button=document.createElement('button'); button.type='button'; button.className='panel-collapse-toggle'; button.setAttribute('aria-expanded','false');
+    button.innerHTML='<span class="panel-collapse-title"></span><span class="panel-collapse-icon" aria-hidden="true">⌄</span>';
+    button.querySelector('.panel-collapse-title').textContent=title;
+    var key='emk-budget-panel:'+view.id+':'+index, saved=null; try{saved=localStorage.getItem(key)}catch(e){}
+    var defaultOpen=(view.id==='saisie'&&title.toLowerCase().includes('assistant'))||(index===0&&view.id!=='saisie');
+    function setOpen(value){button.setAttribute('aria-expanded',String(value));content.hidden=!value;try{localStorage.setItem(key,value?'open':'closed')}catch(e){}}
+    button.addEventListener('click',function(){setOpen(button.getAttribute('aria-expanded')!=='true')});
+    panel.appendChild(button); panel.appendChild(content); setOpen(saved===null?defaultOpen:saved==='open');
+   });
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCollapsiblePanels);else initCollapsiblePanels();
+ if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(e){console.warn('Service worker non enregistré',e)})});
+})();
+</script>
+</body>
+</html>
