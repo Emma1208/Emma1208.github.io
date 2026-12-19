@@ -221,7 +221,7 @@ const monthOf=d=>String(d||today()).slice(0,7);
 const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Math.round(Number(n)||0))+' FC';
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.categories)&&Array.isArray(x.transactions))return x;}catch(e){}return {categories:structuredClone(defaultCategories),transactions:[]};}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function save(){localStorage.setItem(KEY,JSON.stringify(data)); pushToGitHub();}
 function cats(){return data.categories;}
 function monthTransactions(m){return data.transactions.filter(t=>monthOf(t.date)===m);}
 function totals(m){const ts=monthTransactions(m);return {income:ts.filter(t=>t.type==='revenu').reduce((s,t)=>s+t.amount,0),spent:ts.filter(t=>t.type==='depense').reduce((s,t)=>s+t.amount,0)};}
@@ -731,6 +731,29 @@ $('ghPush').addEventListener('click', async () => {
 });
 
 updateGhUI();
+
+// Auto-push global (non-bloquant, fire-and-forget)
+window.pushToGitHub = async function() {
+  const cfg = getGhConfig();
+  if (!cfg.token) return; // Pas de token = pas de push auto
+  try {
+    let sha;
+    try {
+      const file = await ghGetFile();
+      sha = file.sha;
+    } catch (e) {
+      sha = undefined; // Fichier n'existe pas encore
+    }
+    const content = buildDataJson();
+    await ghPutFile(content, sha, 'Auto-sync Emk Budget - ' + new Date().toLocaleString('fr-FR'));
+    updateGhPreview();
+    console.log('[Emk Budget] Auto-push OK');
+  } catch (e) {
+    console.warn('[Emk Budget] Auto-push échoué:', e.message);
+    // Ne pas bloquer l'UI, juste logger
+  }
+};
+
 })();
 </script>
 
